@@ -217,7 +217,9 @@ Ada tiga model layanan yang dibandingkan untuk menjalankan node pada deployment 
 3. Pusat data di Indonesia memberi latensi rendah bagi pengguna di Makassar dan memudahkan pengelolaan data pribadi mahasiswa sesuai regulasi dalam negeri.
 4. SaaS ditolak karena tidak memenuhi kebutuhan khusus Rusunawa. PaaS dicatat sebagai opsi peningkatan untuk basis data, jika anggaran memungkinkan dan keandalan ingin dinaikkan.
 
-**Model penerapan: public cloud.** Server disewa dari penyedia cloud umum, tetapi node selain Web Server ditempatkan di jaringan privat (lihat 4.3.4). Jika UMI ternyata memiliki pusat data sendiri yang siap dipakai, model *private cloud* (server kampus) dapat dipertimbangkan, terutama karena memudahkan integrasi dengan Sistem Keuangan UMI. Ketersediaan pusat data kampus ini **belum dikonfirmasi** dan menjadi asumsi yang perlu dicek dengan bagian IT UMI.
+**Model penerapan: public cloud.** Server disewa dari penyedia cloud umum, tetapi node selain Web Server ditempatkan di jaringan privat (lihat 4.3.4).
+
+Alternatif *private cloud* (server milik kampus) tidak dipilih. Berdasarkan informasi yang diperoleh tim, UMI belum memiliki pusat data sendiri; layanan kampus seperti LMS Kalam pun masih memakai server sewaan. Karena itu, pola yang sama (menyewa server) dipakai untuk sistem Rusunawa. Informasi ini berasal dari keterangan informal dan **belum diverifikasi secara resmi** dengan bagian IT UMI.
 
 ### 4.3.3 Perkiraan biaya
 
@@ -269,6 +271,6 @@ Sebagai pembanding, lima mesin virtual setara t3.small (2 vCPU, 2 GB RAM) di AWS
 - Biznet Gio, "Daftar Harga," https://www.biznetgio.com/en/pricelist (diakses 20 Des 2026)
 - Biznet Gio, "NEO Lite Pro," https://biznetgio.com/product/neo-lite-pro (diakses 20 Des 2026)
 - Holori, "AWS EC2 t3.small pricing in ap-southeast-3," https://calculator.holori.com/aws/ec2/t3.small/ap-southeast-3 (diakses 20 Des 2026)
-Asumsi yang perlu dikonfirmasi: ketersediaan pusat data UMI, anggaran operasional Rusunawa. -->
+Asumsi yang perlu dikonfirmasi: UMI belum punya pusat data sendiri (info informal, belum diverifikasi IT UMI), anggaran operasional Rusunawa. -->
 
 <!-- PIC: Nurul (T22) -->
