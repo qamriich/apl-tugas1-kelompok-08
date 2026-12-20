@@ -80,10 +80,12 @@ Konsistensi antar-view dijaga dengan kamus nama yang sama. Contohnya, aktor pada
 
 Component diagram menunjukkan komponen perangkat lunak di dalam subsistem Rusunawa, antarmuka yang **disediakan** (provided) dan **dibutuhkan** (required) setiap komponen, serta ketergantungannya pada komponen pihak ketiga dan sistem eksternal. Notasi mengikuti UML 2.5.1:
 
-- Kotak **«component»** adalah komponen perangkat lunak.
-- Kotak **«interface»** adalah kontrak layanan yang bisa dipakai komponen lain.
-- **Garis putus-putus dengan segitiga kosong** (realisasi) berarti komponen *menyediakan* antarmuka tersebut.
-- **Garis putus-putus dengan panah terbuka** (dependensi) berarti komponen *membutuhkan* antarmuka atau komponen yang dituju. Label seperti «publish» atau «ACID write» menjelaskan jenis ketergantungannya.
+- Kotak bertanda **«component»** dengan ikon komponen di pojok kanan atas adalah komponen perangkat lunak.
+- **Lingkaran (lollipop)** adalah antarmuka yang *disediakan* komponen, misalnya Room Service menyediakan IRoom.
+- **Setengah lingkaran (socket)** yang memeluk lollipop adalah antarmuka yang *dibutuhkan*. Pasangan lollipop dan socket membentuk *assembly connector*, yaitu sambungan antara penyedia dan pemakai layanan.
+- **Titik hitam** adalah titik sambungan ketika beberapa komponen memakai antarmuka yang sama. Misalnya, Ticket Service, Payment Service, dan Registration Worker sama-sama memakai INotification.
+- **Garis putus-putus dengan panah terbuka** adalah dependensi «use» ke komponen pihak ketiga (RabbitMQ, Redis Cache, MySQL Database). Label «publish», «consume», dan «ACID» menjelaskan jenis ketergantungannya.
+- Properti **{pihak ketiga}** dan **{eksternal}** menandai komponen yang tidak dibuat oleh tim.
 
 Komponen dan antarmukanya:
 
@@ -103,7 +105,7 @@ Hal penting yang terlihat pada diagram:
 
 1. **Pendaftaran tidak ditulis langsung ke basis data (QA-01).** Registration Service hanya menerbitkan event («publish») ke RabbitMQ. Registration Worker yang mengambil event («consume»), mengecek ketersediaan kamar lewat IRoom, lalu menulis ke MySQL Database. Hal ini memperbaiki component diagram UTS, yang masih menggambarkan pendaftaran langsung ditulis ke tabel.
 2. **Katalog kamar dibaca dari cache (QA-02).** Room Service bergantung pada Redis Cache untuk katalog, dan pada MySQL Database sebagai sumber data utama.
-3. **Tiket pengaduan disimpan dengan transaksi ACID (QA-03).** Ketergantungan Ticket Service ke MySQL Database diberi label «ACID write».
+3. **Tiket pengaduan disimpan dengan transaksi ACID (QA-03).** Ketergantungan Ticket Service ke MySQL Database diberi label «ACID».
 4. **Komponen saling terhubung lewat antarmuka, bukan langsung (loose coupling).** Misalnya, Registration Service, Registration Worker, Ticket Service, dan Payment Service mengirim notifikasi melalui INotification, sehingga Notification Service dapat diganti (misalnya dari email ke push notification) tanpa mengubah komponen lain.
 
 IAuth sebenarnya dibutuhkan oleh semua komponen layanan untuk memeriksa hak akses. Pada diagram, hanya ketergantungan dari Web Frontend yang digambar agar diagram tetap terbaca.
@@ -124,6 +126,53 @@ IAuth sebenarnya dibutuhkan oleh semua komponen layanan untuk memeriksa hak akse
 
 ### 4.1.11 Deployment diagram
 <!-- PIC: Nurul (T21) · Physical View -->
+
+![Gambar 4.x Deployment diagram Sistem Informasi Layanan Rusunawa Terpadu](../diagram/11-deployment.png)
+
+*Gambar 4.x Deployment diagram Sistem Informasi Layanan Rusunawa Terpadu (Physical View). Driver: QA-01, QA-02, QA-03, kendala integrasi Sistem Keuangan UMI.*
+
+Deployment diagram menunjukkan di server mana setiap bagian perangkat lunak dijalankan, dan bagaimana server-server itu saling terhubung. Notasi mengikuti UML 2.5.1:
+
+- **Node «device»** (kotak tiga dimensi) adalah perangkat atau server.
+- **Node «executionEnvironment»** (kotak tiga dimensi di dalam node) adalah perangkat lunak dasar tempat aplikasi berjalan, misalnya MySQL atau PHP-FPM.
+- **«artifact»** (kotak dengan ikon dokumen) adalah berkas atau program yang dipasang. Komponen dari component diagram (4.1.6) yang diwujudkan oleh setiap artefak dicantumkan pada tabel di bawah.
+- **Garis utuh** adalah jalur komunikasi, dengan label protokol dan port.
+
+Penempatan perangkat lunak pada node:
+
+| Node | Lingkungan eksekusi | Artefak | Komponen yang diwujudkan |
+|---|---|---|---|
+| Perangkat Pengguna | Web Browser | – | – (dipakai Calon Penghuni, Penghuni, Pengelola) |
+| Web Server | Nginx + PHP-FPM | rusunawa-app (Laravel) | Web Frontend, Auth Service, Room Service, Registration Service, Ticket Service, Payment Service, Notification Service |
+| Worker Server | PHP CLI (queue worker) | registration-worker | Registration Worker |
+| Message Broker Server | RabbitMQ | antrean pendaftaran (durable) | RabbitMQ |
+| Cache Server | Redis | cache katalog kamar | Redis Cache |
+| Database Server | MySQL 8 (InnoDB) | rusunawa_db | MySQL Database |
+| Server Sistem Keuangan UMI | – (sistem eksternal) | – | – |
+
+Jalur komunikasi:
+
+| Dari | Ke | Protokol : port | Kegunaan |
+|---|---|---|---|
+| Perangkat Pengguna | Web Server | HTTPS : 443 | Akses web oleh pengguna |
+| Web Server | Message Broker Server | AMQP : 5672 | Registration Service menerbitkan event pendaftaran |
+| Worker Server | Message Broker Server | AMQP : 5672 | Registration Worker mengambil event pendaftaran |
+| Web Server | Cache Server | TCP : 6379 | Room Service membaca dan memperbarui cache katalog |
+| Web Server | Database Server | TCP : 3306 | Penyimpanan data utama, termasuk transaksi ACID tiket |
+| Worker Server | Database Server | TCP : 3306 | Registration Worker menyimpan pendaftaran |
+| Worker Server | Web Server | HTTP internal | Registration Worker memanggil INotification |
+| Web Server | Server Sistem Keuangan UMI | HTTPS : 443 (REST API) | Payment Service memverifikasi pembayaran |
+
+Alasan penempatan, dikaitkan dengan driver:
+
+1. **Worker Server dan Message Broker Server dipisah dari Web Server (QA-01).** Saat 500 pendaftar mengirim formulir bersamaan, Web Server hanya menaruh event ke antrean. Pemrosesan berat dilakukan di Worker Server, sehingga Web Server tetap responsif. Jika beban bertambah, Worker Server dapat ditambah tanpa mengubah Web Server.
+2. **Cache Server terpisah (QA-02).** Katalog kamar dibaca dari memori Redis, sehingga permintaan katalog tidak membebani Database Server.
+3. **Database Server memakai MySQL dengan mesin InnoDB (QA-03).** InnoDB mendukung transaksi ACID yang dibutuhkan untuk pencatatan tiket pengaduan.
+4. **Hanya Web Server yang terbuka ke internet.** Worker Server, Message Broker Server, Cache Server, dan Database Server berada di jaringan privat dan tidak dapat diakses langsung oleh pengguna (lihat 4.3 untuk keamanan dan model cloud).
+
+Komponen layanan (Auth, Room, Registration, Ticket, Payment, Notification Service) dipasang sebagai **satu artefak aplikasi Laravel** di Web Server, sedangkan Registration Worker dipasang terpisah. Pembagian komponennya tetap terlihat di component diagram, tetapi pemasangannya cukup satu aplikasi agar pengelolaan server tetap sederhana untuk skala Rusunawa.
+
+<!-- Nomor gambar "4.x" disesuaikan saat penggabungan laporan. ID CON untuk integrasi Sistem Keuangan UMI menunggu BAB II. Pastikan keputusan "satu artefak aplikasi" konsisten dengan hasil Iterasi 1 di BAB III (Selma). -->
 
 ## 4.2 Gaya arsitektur dan pola desain terpilih
 
