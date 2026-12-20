@@ -47,7 +47,7 @@ Status hanya boleh: **Selesai**, **Tunda**, atau **Gagal**. Perbarui kolom statu
 | T15 | Class diagram | A2 | 4.1.5 | Tunda | | |
 | T16 | Sequence diagram | A2 | 4.1.8 | Tunda | | |
 | T17 | Daftar pustaka IEEE (≥5 sumber) | A2 | Referensi | Tunda | | |
-| T18 | Diagram konteks, blueprint, pemetaan 4+1 views | A1 | 4.1.1–4.1.3 | Tunda | | |
+| T18 | Diagram konteks, blueprint, pemetaan 4+1 views | A1 | 4.1.1–4.1.3 | Tunda |Selesai|Gambar 4.1, 4.2, subbab 4.1.1–4.1.3, commit 27ba5aa & 9727684|
 | T19 | Component diagram | A1 | 4.1.6 | Tunda | | |
 | T20 | Package diagram | A1 | 4.1.7 | Tunda | | |
 | T21 | Deployment diagram | A1 | 4.1.11 | Tunda | | |
