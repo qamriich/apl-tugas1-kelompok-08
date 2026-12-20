@@ -28,35 +28,35 @@ Final project ini melanjutkan Tugas Kelompok 1 (`/laporan`) dan UTS (`/uts`), la
 
 Status hanya boleh: **Selesai**, **Tunda**, atau **Gagal**. Perbarui kolom status dan bukti setiap kali pekerjaan berubah.
 
-| ID | Item / keluaran | PIC | Bagian laporan | Status | Bukti | Alasan / tindak lanjut |
-|---|---|---|---|---|---|---|
-| T01 | Konfirmasi data lapangan (jumlah lantai, kamar, pendaftar) | A3 | Lampiran B | Tunda | | |
-| T02 | Latar belakang, tujuan desain, ruang lingkup, stakeholder | A3 | BAB I | Tunda | | |
-| T03 | Use case utama (UC) | A3 | 2.1 | Tunda | | |
-| T04 | Kendala (CON) dan concern (CRN) | A3 | 2.3–2.4 | Tunda | | |
-| T05 | Daftar driver terpilih | A3 | 2.5 | Tunda | | |
-| T06 | Use case diagram | A3 | 4.1.4 | Tunda | | |
-| T07 | Activity diagram | A3 | 4.1.9 | Tunda | | |
-| T08 | State machine diagram | A3 | 4.1.10 | Tunda | | |
-| T09 | Kesimpulan dan rekomendasi | A3 | BAB VI | Tunda | | |
-| T10 | Skenario QA dan utility tree | A2 | 2.2 | Tunda | | |
-| T11 | Peta iterasi ADD | A2 | 3.1 | Tunda | | |
-| T12 | Catatan iterasi 1–4 (≥2 alternatif per driver) | A2 | 3.2 | Tunda | | |
-| T13 | Gambar gaya/pola arsitektur | A2 | 4.2 | Tunda | | |
-| T14 | Tiga pola desain + diagram kelas | A2 | 4.2 | Tunda | | |
-| T15 | Class diagram | A2 | 4.1.5 | Tunda | | |
-| T16 | Sequence diagram | A2 | 4.1.8 | Tunda | | |
-| T17 | Daftar pustaka IEEE (≥5 sumber) | A2 | Referensi | Tunda | | |
-| T18 | Diagram konteks, blueprint, pemetaan 4+1 views | A1 | 4.1.1–4.1.3 | Tunda |Selesai|Gambar 4.1, 4.2, subbab 4.1.1–4.1.3, commit 27ba5aa & 9727684|
-| T19 | Component diagram | A1 | 4.1.6 | Tunda | | |
-| T20 | Package diagram | A1 | 4.1.7 | Tunda | | |
-| T21 | Deployment diagram | A1 | 4.1.11 | Tunda | | |
-| T22 | Rancangan komponen dan cloud | A1 | 4.3 | Tunda | | |
-| T23 | Evaluasi ATAM | A1 | 5.1 | Tunda | | |
-| T24 | ADR final (laporan + `/adr`) | A1 | 5.2, Lampiran A | Tunda | | |
-| T25 | Matriks pelacakan driver | A1 | 5.3 | Tunda | | |
-| T26 | Struktur repo, penggabungan laporan, PDF final | A1 | Repo + PDF | Tunda | | |
-| T27 | Rekap Lampiran C | A1 | Lampiran C | Tunda | | |
+| ID | Item / keluaran | PIC | Bagian laporan | Status | Bukti |
+|---|---|---|---|---|---|
+| T01 | Konfirmasi data lapangan (jumlah lantai, kamar, pendaftar) | A3 | Lampiran B | Tunda | | 
+| T02 | Latar belakang, tujuan desain, ruang lingkup, stakeholder | A3 | BAB I | Tunda | | 
+| T03 | Use case utama (UC) | A3 | 2.1 | Tunda | | 
+| T04 | Kendala (CON) dan concern (CRN) | A3 | 2.3–2.4 | Tunda | | 
+| T05 | Daftar driver terpilih | A3 | 2.5 | Tunda | | 
+| T06 | Use case diagram | A3 | 4.1.4 | Tunda | | 
+| T07 | Activity diagram | A3 | 4.1.9 | Tunda | | 
+| T08 | State machine diagram | A3 | 4.1.10 | Tunda | | 
+| T09 | Kesimpulan dan rekomendasi | A3 | BAB VI | Tunda | | 
+| T10 | Skenario QA dan utility tree | A2 | 2.2 | Tunda | | 
+| T11 | Peta iterasi ADD | A2 | 3.1 | Tunda | | 
+| T12 | Catatan iterasi 1–4 (≥2 alternatif per driver) | A2 | 3.2 | Tunda | | 
+| T13 | Gambar gaya/pola arsitektur | A2 | 4.2 | Tunda | | 
+| T14 | Tiga pola desain + diagram kelas | A2 | 4.2 | Tunda | | 
+| T15 | Class diagram | A2 | 4.1.5 | Tunda | | 
+| T16 | Sequence diagram | A2 | 4.1.8 | Tunda | | 
+| T17 | Daftar pustaka IEEE (≥5 sumber) | A2 | Referensi | Tunda | | 
+| T18 | Diagram konteks, blueprint, pemetaan 4+1 views | A1 | 4.1.1–4.1.3 | Selesai |Gambar 4.1, 4.2, subbab 4.1.1–4.1.3, commit 27ba5aa & 9727684 |
+| T19 | Component diagram | A1 | 4.1.6 | Tunda | | 
+| T20 | Package diagram | A1 | 4.1.7 | Tunda | | 
+| T21 | Deployment diagram | A1 | 4.1.11 | Tunda | | 
+| T22 | Rancangan komponen dan cloud | A1 | 4.3 | Tunda | | 
+| T23 | Evaluasi ATAM | A1 | 5.1 | Tunda | | 
+| T24 | ADR final (laporan + `/adr`) | A1 | 5.2, Lampiran A | Tunda | | 
+| T25 | Matriks pelacakan driver | A1 | 5.3 | Tunda | | 
+| T26 | Struktur repo, penggabungan laporan, PDF final | A1 | Repo + PDF | Tunda | | 
+| T27 | Rekap Lampiran C | A1 | Lampiran C | Tunda | | 
 
 **Rekap status:** Selesai 0 · Tunda 27 · Gagal 0 · Total 27 · Diperbarui: 20-12-2026
 
