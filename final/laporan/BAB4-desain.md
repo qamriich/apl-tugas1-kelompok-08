@@ -4,14 +4,66 @@
 
 ## 4.1 Ikhtisar struktur dan views
 
+Rancangan hasil iterasi ADD dikonsolidasikan ke dalam diagram konteks, blueprint arsitektur, dan pemetaan 4+1 views. Seluruh nama aktor, komponen, dan node mengikuti `final/kamus-nama.md` agar konsisten di semua diagram.
+
 ### 4.1.1 Diagram konteks
 <!-- PIC: Nurul (T18) -->
+
+![Gambar 4.1 Diagram konteks Sistem Informasi Layanan Rusunawa Terpadu](../diagram/01-konteks.png)
+
+*Gambar 4.1 Diagram konteks Sistem Informasi Layanan Rusunawa Terpadu. Driver: UC-01–UC-09, kendala integrasi Sistem Keuangan UMI.*
+
+Diagram konteks menunjukkan batas sistem yang dirancang dan pihak yang berinteraksi dengannya. Notasi yang dipakai adalah diagram konteks gaya C4, bukan diagram UML baku; arti warna dijelaskan pada legenda.
+
+- **Calon Penghuni** melihat katalog kamar dan tarif (UC-01) serta mendaftar kamar (UC-02).
+- **Penghuni** membayar sewa (UC-03), membuat tiket pengaduan (UC-04), dan memantau status tiket (UC-05).
+- **Pengelola** memverifikasi pendaftaran (UC-06), menindaklanjuti pengaduan (UC-07), dan mengelola data kamar (UC-08).
+- Seluruh aktor manusia mengakses sistem melalui web dengan protokol HTTPS setelah login (UC-09).
+- **Sistem Keuangan UMI** adalah sistem kampus yang sudah ada. Sistem Rusunawa tidak menggantikannya, tetapi memanggilnya melalui REST API untuk memverifikasi pembayaran.
+
+Diagram ini menegaskan bahwa layanan yang sebelumnya tersebar di grup WhatsApp dan komunikasi langsung dengan staf dipusatkan ke dalam satu sistem, dengan satu titik integrasi ke luar.
 
 ### 4.1.2 Gambar arsitektur perangkat lunak (blueprint)
 <!-- PIC: Nurul (T18) -->
 
+![Gambar 4.2 Blueprint arsitektur Sistem Informasi Layanan Rusunawa Terpadu](../diagram/02-blueprint.png)
+
+*Gambar 4.2 Blueprint arsitektur Sistem Informasi Layanan Rusunawa Terpadu. Driver: QA-01, QA-02, QA-03, kendala integrasi Sistem Keuangan UMI.*
+
+Blueprint menggambarkan struktur menyeluruh sistem: lapisan, komponen utama, aliran data, dan integrasi. Diagram ini bersifat konseptual (bukan UML baku). Rincian antarmuka komponen dijelaskan pada component diagram (4.1.6), dan penempatan pada server dijelaskan pada deployment diagram (4.1.11).
+
+Struktur sistem terdiri atas tiga lapisan (pola Layered):
+
+1. **Lapisan Presentasi:** Web Frontend (Laravel) melayani pengguna melalui browser desktop maupun smartphone.
+2. **Lapisan Logika Bisnis + Antrean Event:** enam komponen layanan (Auth, Room, Registration, Ticket, Notification, Payment Service), ditambah RabbitMQ dan Registration Worker yang menerapkan pola Event-Driven untuk pendaftaran.
+3. **Lapisan Data:** Redis Cache untuk salinan katalog kamar, dan MySQL Database sebagai penyimpanan utama dengan transaksi ACID.
+
+Empat jalur utama pada blueprint menunjukkan bagaimana driver prioritas ditangani:
+
+| Jalur | Alur | Driver | Keterangan |
+|---|---|---|---|
+| ① | Room Service → Redis Cache | QA-02 | Katalog kamar dan tarif dibaca dari salinan di memori. Room Service memperbarui cache setiap kali data kamar berubah. |
+| ② | Registration Service → RabbitMQ → Registration Worker → MySQL | QA-01 | Pendaftaran ditampung sebagai event di antrean, lalu diproses bertahap oleh worker. Garis putus-putus menandai komunikasi asinkron. |
+| ③ | Ticket Service → MySQL | QA-03 | Tiket pengaduan disimpan dalam satu transaksi ACID: data laporan, nomor tiket, status awal, dan timestamp. |
+| ④ | Payment Service → Sistem Keuangan UMI | Kendala integrasi | Verifikasi pembayaran melalui REST API. |
+
+Registration Worker juga mengirim event status ke Notification Service agar pengguna mendapat kabar hasil pendaftarannya. Semua komponen memakai antarmuka IAuth dari Auth Service untuk otorisasi; hubungan ini tidak digambar pada blueprint agar diagram tetap terbaca.
+
 ### 4.1.3 Pemetaan views (4+1)
 <!-- PIC: Nurul (T18) -->
+
+Arsitektur didokumentasikan dengan model 4+1 views. Setiap view menjawab kebutuhan stakeholder yang berbeda dan diwujudkan oleh diagram tertentu.
+
+| View | Fokus | Diagram | Subbab | Stakeholder utama |
+|---|---|---|---|---|
+| Logical View | Fungsi sistem: kelas, atribut, operasi, relasi | Class diagram, diagram kelas pola desain | 4.1.5, 4.2 | Pengembang |
+| Development View | Struktur kode dan modul | Component diagram, package diagram | 4.1.6, 4.1.7 | Pengembang, tim IT |
+| Process View | Perilaku saat berjalan, urutan, status | Sequence, activity, state machine diagram | 4.1.8–4.1.10 | Pengembang, penguji |
+| Physical View | Penempatan perangkat lunak pada server | Deployment diagram | 4.1.11 | Tim IT Support |
+| +1 Scenario View | Skenario penggunaan yang menyatukan keempat view | Use case diagram | 4.1.4 | Pengelola, mahasiswa |
+| Ikhtisar | Batas sistem dan struktur menyeluruh | Diagram konteks, blueprint | 4.1.1, 4.1.2 | Semua stakeholder |
+
+Konsistensi antar-view dijaga dengan kamus nama yang sama. Contohnya, aktor pada use case diagram sama dengan pengirim pesan pada sequence diagram, kelas `Ticket` pada class diagram memiliki status yang sama dengan state machine diagram, dan komponen pada component diagram dipetakan ke node yang sama pada deployment diagram.
 
 ### 4.1.4 Use case diagram
 <!-- PIC: Syifa (T06) · Scenario View -->
