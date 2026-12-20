@@ -180,4 +180,95 @@ Komponen layanan (Auth, Room, Registration, Ticket, Payment, Notification Servic
 
 ## 4.3 Rancangan berbasis komponen dan cloud
 
-<!-- PIC: Nurul (T22). Daftar komponen, antarmuka provided/required, node. Model layanan (IaaS/PaaS/SaaS), model penerapan, dampak kualitas dan biaya, keamanan, operasi. -->
+<!-- PIC: Nurul (T22) -->
+
+### 4.3.1 Komponen, antarmuka, dan node
+
+Daftar lengkap komponen beserta antarmuka yang disediakan dan dibutuhkan ada pada tabel di subbab 4.1.6. Tabel berikut merangkum hubungan setiap komponen dengan node tempat komponen itu dijalankan (subbab 4.1.11).
+
+| Komponen | Antarmuka disediakan | Node | Driver |
+|---|---|---|---|
+| Web Frontend | – | Web Server | UC-01–UC-09 |
+| Auth Service | IAuth | Web Server | Concern hak akses |
+| Room Service | IRoom | Web Server | QA-02 |
+| Registration Service | IRegistration | Web Server | QA-01 |
+| Ticket Service | ITicket | Web Server | QA-03 |
+| Payment Service | IPayment | Web Server | Integrasi Sistem Keuangan UMI |
+| Notification Service | INotification | Web Server | UC-05 |
+| Registration Worker | – | Worker Server | QA-01 |
+| RabbitMQ | (AMQP) | Message Broker Server | QA-01 |
+| Redis Cache | (protokol Redis) | Cache Server | QA-02 |
+| MySQL Database | (SQL) | Database Server | QA-03 |
+
+### 4.3.2 Pilihan model layanan cloud
+
+Ada tiga model layanan yang dibandingkan untuk menjalankan node pada deployment diagram.
+
+| Model | Contoh untuk sistem ini | Kelebihan | Kekurangan |
+|---|---|---|---|
+| **IaaS** (Infrastructure as a Service): menyewa mesin virtual (VPS), tim memasang sendiri Nginx, PHP, RabbitMQ, Redis, dan MySQL | VPS di penyedia lokal, misalnya Biznet Gio, atau mesin virtual di AWS region Jakarta | Biaya paling rendah; kendali penuh atas konfigurasi; sesuai langsung dengan deployment diagram | Tim harus memasang, memperbarui, dan mencadangkan semuanya sendiri |
+| **PaaS** (Platform as a Service): menyewa layanan siap pakai, misalnya basis data terkelola, cache terkelola, dan message broker terkelola | Amazon RDS untuk MySQL, layanan Redis terkelola, layanan RabbitMQ terkelola | Pencadangan, pembaruan, dan pemulihan diurus penyedia; keandalan lebih tinggi | Biaya jauh lebih tinggi; bergantung pada satu penyedia |
+| **SaaS** (Software as a Service): memakai aplikasi jadi | Aplikasi manajemen asrama siap pakai | Paling cepat dipakai | Tidak bisa disesuaikan dengan alur Rusunawa (tarif per lantai, integrasi Sistem Keuangan UMI); tidak sesuai tujuan merancang sistem sendiri |
+
+**Pilihan: IaaS** (mesin virtual) **di penyedia dengan pusat data di Indonesia.** Alasannya:
+
+1. Biayanya paling sesuai untuk skala layanan Rusunawa kampus.
+2. Setiap node pada deployment diagram dapat dipetakan langsung ke satu mesin virtual, sehingga desain dan penerapannya sama persis.
+3. Pusat data di Indonesia memberi latensi rendah bagi pengguna di Makassar dan memudahkan pengelolaan data pribadi mahasiswa sesuai regulasi dalam negeri.
+4. SaaS ditolak karena tidak memenuhi kebutuhan khusus Rusunawa. PaaS dicatat sebagai opsi peningkatan untuk basis data, jika anggaran memungkinkan dan keandalan ingin dinaikkan.
+
+**Model penerapan: public cloud.** Server disewa dari penyedia cloud umum, tetapi node selain Web Server ditempatkan di jaringan privat (lihat 4.3.4). Jika UMI ternyata memiliki pusat data sendiri yang siap dipakai, model *private cloud* (server kampus) dapat dipertimbangkan, terutama karena memudahkan integrasi dengan Sistem Keuangan UMI. Ketersediaan pusat data kampus ini **belum dikonfirmasi** dan menjadi asumsi yang perlu dicek dengan bagian IT UMI.
+
+### 4.3.3 Perkiraan biaya
+
+Perkiraan berikut memakai daftar harga VPS Biznet Gio yang diakses pada 20 Desember 2026, belum termasuk PPN. Ini **perkiraan**, bukan penawaran resmi; harga dapat berubah.
+
+| Node | Spesifikasi | Paket (contoh) | Biaya/bulan |
+|---|---|---|---|
+| Web Server | 2 core, 4 GB RAM, SSD NVMe | NEO Lite Pro MS 4.2 | Rp299.000 |
+| Database Server | 2 core, 4 GB RAM, SSD NVMe | NEO Lite Pro MS 4.2 | Rp299.000 |
+| Worker Server | 2 core, 2 GB RAM | NEO Lite SS 2.2 | Rp100.000 |
+| Message Broker Server | 1 core, 2 GB RAM | NEO Lite SS 2.1 | Rp75.000 |
+| Cache Server | 1 core, 2 GB RAM | NEO Lite SS 2.1 | Rp75.000 |
+| **Total** | | | **± Rp848.000/bulan** (± Rp10,2 juta/tahun) |
+
+Ditambah biaya snapshot/cadangan sekitar Rp1.500 per GB per bulan.
+
+Sebagai pembanding, lima mesin virtual setara t3.small (2 vCPU, 2 GB RAM) di AWS region Jakarta berharga sekitar US$19 per mesin per bulan (on-demand), atau sekitar US$96 per bulan untuk lima mesin, belum termasuk penyimpanan dan transfer data. Memakai layanan PaaS (basis data terkelola) akan menambah biaya lebih jauh.
+
+**Dampak terhadap kualitas dan biaya:**
+
+- **Pemisahan node menaikkan biaya, tetapi mendukung QA-01 dan QA-02.** Worker Server dan Message Broker Server terpisah membuat Web Server tidak terbebani saat 500 pendaftar masuk bersamaan.
+- **Opsi hemat untuk tahap awal:** Message Broker Server dan Cache Server dapat digabung dalam satu mesin virtual (sekitar Rp75.000/bulan lebih murah). Konsekuensinya, kegagalan satu mesin berdampak pada antrean dan cache sekaligus. Ini dicatat sebagai *trade-off* untuk dievaluasi pada BAB V.
+- **Penskalaan:** saat beban puncak pendaftaran, Worker Server dapat ditambah sementara (penyedia menagih per jam), lalu dikurangi setelah masa pendaftaran selesai.
+
+### 4.3.4 Keamanan
+
+| Aspek | Penerapan |
+|---|---|
+| Akses publik | Hanya Web Server yang memiliki alamat IP publik dan hanya membuka port 443 (HTTPS). Node lain berada di jaringan privat dan diblokir dari internet dengan firewall. |
+| Enkripsi | Semua akses pengguna memakai HTTPS (TLS). Koneksi ke Sistem Keuangan UMI juga memakai HTTPS. |
+| Hak akses | Auth Service (IAuth) memeriksa peran pengguna: Calon Penghuni, Penghuni, atau Pengelola. Setiap layanan hanya menjalankan operasi sesuai peran. |
+| Basis data | Akun MySQL untuk aplikasi hanya diberi hak yang diperlukan (*least privilege*). Akun administrator tidak dipakai oleh aplikasi. |
+| Rahasia | Kata sandi basis data, kunci API Sistem Keuangan UMI, dan kredensial RabbitMQ disimpan di berkas konfigurasi lingkungan (.env) di server, tidak di repositori kode. |
+| Perlindungan serangan | Batas jumlah percobaan login (*rate limiting*) di Web Server dan perlindungan DDoS dari penyedia. |
+| Data pribadi | Data mahasiswa (nama, NIM, kontak) hanya dapat dilihat Pengelola yang berwenang. Cadangan basis data disimpan terenkripsi. |
+
+### 4.3.5 Operasi
+
+| Aspek | Penerapan |
+|---|---|
+| Pemantauan | Memantau CPU, RAM, dan ketersediaan setiap node; khusus Message Broker Server, memantau **panjang antrean** karena antrean yang terlalu panjang adalah risiko utama pada QA-01. |
+| Pencatatan (*logging*) | Log aplikasi dan log kesalahan dari Web Server dan Worker Server dikumpulkan untuk penelusuran masalah, termasuk penelusuran alur asinkron pendaftaran. |
+| Pencadangan | Cadangan harian basis data rusunawa_db dan snapshot mingguan setiap mesin virtual; uji pemulihan dilakukan berkala. Mendukung QA-03. |
+| Pemulihan layanan | Registration Worker dijalankan dengan pengelola proses (misalnya *supervisor*) agar otomatis hidup kembali jika berhenti. Antrean RabbitMQ bersifat *durable* sehingga pesan pendaftaran tidak hilang saat broker dimulai ulang. |
+| Pembaruan aplikasi | Kode diambil dari repositori Git dan dipasang ke Web Server dan Worker Server dengan prosedur yang sama untuk setiap rilis. |
+| Pengembangan lanjutan | Sesuai saran pada UTS, penerapan dapat dipindahkan ke kontainer (Docker) agar pemulihan server lebih cepat dan konfigurasi setiap node seragam. |
+
+<!-- Sumber harga untuk daftar pustaka (Selma, T17):
+- Biznet Gio, "Daftar Harga," https://www.biznetgio.com/en/pricelist (diakses 20 Des 2026)
+- Biznet Gio, "NEO Lite Pro," https://biznetgio.com/product/neo-lite-pro (diakses 20 Des 2026)
+- Holori, "AWS EC2 t3.small pricing in ap-southeast-3," https://calculator.holori.com/aws/ec2/t3.small/ap-southeast-3 (diakses 20 Des 2026)
+Asumsi yang perlu dikonfirmasi: ketersediaan pusat data UMI, anggaran operasional Rusunawa. -->
+
+<!-- PIC: Nurul (T22) -->
