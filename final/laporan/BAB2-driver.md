@@ -128,4 +128,26 @@ Concern adalah kebutuhan desain yang tidak muncul sebagai use case atau skenario
 
 ## 2.5 Daftar driver terpilih
 
-<!-- PIC: Syifa (T05). Gabungan UC, QA, CON, CRN dengan prioritas dan status awal. Diperbarui setiap iterasi. -->
+<!-- PIC: Syifa (T05) -->
+
+Seluruh driver dikumpulkan menjadi satu daftar. Prioritas skenario kualitas mengikuti utility tree (subbab 2.2.1). Status awal adalah status sebelum iterasi ADD dimulai; status akhir dirangkum pada subbab 3.5 dan matriks pelacakan (5.3).
+
+| ID | Driver | Jenis | Prioritas | Status awal | Direncanakan pada |
+|---|---|---|---|---|---|
+| QA-01 | Kinerja pendaftaran serentak | Skenario kualitas | Tinggi (H,H) | Belum ditangani | Iterasi 2 |
+| QA-03 | Keandalan pencatatan tiket pengaduan | Skenario kualitas | Tinggi (H,M) | Belum ditangani | Iterasi 3 |
+| QA-02 | Kemudahan akses katalog kamar dan tarif | Skenario kualitas | Sedang (M,H) | Belum ditangani | Iterasi 4 |
+| UC-02 | Mendaftar Kamar | Use case utama | Tinggi | Belum ditangani | Iterasi 1–2 |
+| UC-01 | Melihat Katalog Kamar dan Tarif | Use case utama | Tinggi | Belum ditangani | Iterasi 1, 4 |
+| UC-04 | Membuat Tiket Pengaduan | Use case utama | Tinggi | Belum ditangani | Iterasi 1, 3 |
+| UC-03 | Membayar Sewa | Use case utama | Tinggi | Belum ditangani | Iterasi 1, 3 |
+| UC-09 | Login | Use case utama | Tinggi | Belum ditangani | Iterasi 1 |
+| UC-05, UC-06, UC-07, UC-08 | Use case pendukung | Use case | Sedang | Belum ditangani | Iterasi 1, 3, 4 |
+| CON-01 | Berbasis web dan responsif | Kendala | Wajib | Belum ditangani | Iterasi 1 |
+| CON-02 | Verifikasi pembayaran melalui Sistem Keuangan UMI | Kendala | Wajib | Belum ditangani | Iterasi 3 |
+| CON-03 | Server sewaan | Kendala (asumsi) | Wajib | Belum ditangani | Subbab 4.3 |
+| CON-04 | Pelindungan data pribadi | Kendala | Wajib | Belum ditangani | Iterasi 1, subbab 4.3.4 |
+| CRN-01 | Hak akses per peran | Concern | Tinggi | Belum ditangani | Iterasi 1 |
+| CRN-02 | Log dan pemantauan | Concern | Sedang | Belum ditangani | Subbab 4.3.5 |
+| CRN-03 | Penanganan kesalahan | Concern | Sedang | Belum ditangani | Iterasi 2–3 |
+| CRN-04 | Pencadangan dan pemulihan | Concern | Tinggi | Belum ditangani | Subbab 4.3.5 |
