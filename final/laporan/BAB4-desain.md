@@ -208,7 +208,48 @@ Kedua pola saling melengkapi: Layered mengatur susunan kode di dalam setiap modu
 
 ### 4.2.2 Pola desain
 
-<!-- PIC: Selma (T14). Repository, State, Observer, masing-masing dengan diagram kelas. -->
+Tiga pola desain dipakai pada tingkat kelas. Ketiganya dipilih karena langsung mendukung keputusan arsitektur dan driver kualitas, bukan sekadar contoh. Notasi diagram mengikuti UML 2.5.1 (class diagram): garis putus-putus dengan segitiga kosong adalah realisasi interface, garis utuh dengan panah terbuka adalah asosiasi berarah, dan garis putus-putus dengan panah terbuka adalah dependensi.
+
+| Pola | Masalah yang diselesaikan | Dipakai pada | Driver |
+|---|---|---|---|
+| Repository | Logika bisnis tidak boleh bergantung pada cara data disimpan | Room Service (dan modul lain) | QA-02 |
+| State | Status tiket harus berpindah dengan urutan yang benar | Ticket | QA-03, UC-05 |
+| Observer | Banyak komponen perlu mengirim notifikasi tanpa saling terikat | Ticket Service, Registration Worker, Payment Service → Notification Service | UC-05, QA-01 |
+
+**A. Repository**
+
+![Gambar 4.x Pola desain Repository](../diagram/13-pola-repository.png)
+
+*Gambar 4.x Class diagram pola Repository pada akses data kamar.*
+
+RoomService hanya mengenal interface **RoomRepository**, bukan cara data disimpan. Ada dua implementasi: **MySqlRoomRepository** membaca langsung dari MySQL Database, sedangkan **CachedRoomRepository** membaca dari Redis Cache terlebih dahulu dan memakai MySqlRoomRepository sebagai sumber jika cache kosong (*cache-aside*, ADR-005). Saat status kamar diubah, CachedRoomRepository memperbarui MySQL lalu menghapus cache lantai yang bersangkutan.
+
+- **Kelebihan:** cache dapat dipasang atau dilepas tanpa mengubah RoomService; pengujian lebih mudah karena repository dapat diganti tiruan.
+- **Kekurangan:** menambah jumlah kelas dan lapisan.
+
+Pola yang sama dipakai untuk data lain, misalnya TicketRepository yang menyimpan tiket dalam transaksi ACID (QA-03).
+
+**B. State**
+
+![Gambar 4.x Pola desain State](../diagram/14-pola-state.png)
+
+*Gambar 4.x Class diagram pola State pada status tiket pengaduan.*
+
+Objek **Ticket** menyimpan status sebagai objek **TicketState**, bukan sebagai teks biasa. Setiap status (**DiterimaState**, **DiprosesState**, **SelesaiState**) menentukan sendiri perpindahan yang boleh terjadi. Contohnya, tiket yang masih Diterima tidak bisa langsung ditandai Selesai, dan tiket yang sudah Selesai tidak bisa berubah lagi. Urutannya sama dengan state machine diagram (4.1.10).
+
+- **Kelebihan:** aturan perpindahan status terkumpul di satu tempat, sehingga status tiket selalu valid dan riwayatnya dapat dipercaya oleh penghuni yang memantau tiketnya (UC-05).
+- **Kekurangan:** setiap status baru membutuhkan kelas baru.
+
+**C. Observer**
+
+![Gambar 4.x Pola desain Observer](../diagram/15-pola-observer.png)
+
+*Gambar 4.x Class diagram pola Observer pada notifikasi perubahan status.*
+
+Komponen yang mengubah status (**TicketService**, **RegistrationWorker**, dan Payment Service) berperan sebagai **subjek** (StatusSubject). Saat status berubah, subjek membuat **StatusEvent** lalu memberi tahu semua **observer** yang terdaftar melalui interface **INotification**. **NotificationService** adalah observer yang mengirim pesan ke pengguna. INotification ini sama dengan antarmuka pada component diagram (4.1.6).
+
+- **Kelebihan:** komponen pengubah status tidak perlu tahu cara notifikasi dikirim. Saluran notifikasi baru (misalnya email atau WhatsApp) cukup ditambahkan sebagai observer baru (*loose coupling*). Pada alur pendaftaran, Registration Worker memberi tahu hasil tanpa menahan proses berikutnya, sehingga sejalan dengan QA-01.
+- **Kekurangan:** urutan pemanggilan observer tidak terlihat langsung di kode, sehingga penelusuran kesalahan sedikit lebih sulit.
 
 ## 4.3 Rancangan berbasis komponen dan cloud
 
