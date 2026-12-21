@@ -5,7 +5,31 @@
 
 ## 2.1 Kebutuhan fungsional utama (Primary Functionality)
 
-<!-- PIC: Syifa (T03). Use case yang paling berdampak pada struktur, interaksi, atau integrasi, beserta alasannya. -->
+<!-- PIC: Syifa (T03) -->
+
+Kebutuhan fungsional diturunkan dari hasil wawancara (Lampiran B) dan dirumuskan sebagai sembilan use case. Gambaran hubungan aktor dan use case ada pada use case diagram (subbab 4.1.4).
+
+| ID | Use case | Aktor | Deskripsi singkat |
+|---|---|---|---|
+| UC-01 | Melihat Katalog Kamar dan Tarif | Calon Penghuni, Penghuni | Melihat kamar kosong, tarif, dan fasilitas per lantai |
+| UC-02 | Mendaftar Kamar | Calon Penghuni | Memilih kamar yang tersedia dan mengirim formulir pendaftaran |
+| UC-03 | Membayar Sewa | Penghuni, Sistem Keuangan UMI | Melihat tagihan dan membayar; pembayaran diverifikasi Sistem Keuangan UMI |
+| UC-04 | Membuat Tiket Pengaduan | Penghuni | Melaporkan kerusakan fasilitas dan menerima nomor tiket |
+| UC-05 | Memantau Status Tiket | Penghuni | Melihat status tiket: Diterima, Diproses, atau Selesai |
+| UC-06 | Memverifikasi Pendaftaran | Pengelola | Memeriksa data pendaftaran yang masuk |
+| UC-07 | Menindaklanjuti Pengaduan | Pengelola | Memproses tiket dan mengubah statusnya |
+| UC-08 | Mengelola Data Kamar | Pengelola | Mengubah data kamar, tarif, dan status ketersediaan |
+| UC-09 | Login | Semua aktor manusia | Masuk ke sistem sesuai peran |
+
+**Use case utama (*primary functionality*)** adalah use case yang paling memengaruhi struktur, interaksi, atau integrasi sistem:
+
+| Use case | Alasan berdampak pada arsitektur |
+|---|---|
+| **UC-02** Mendaftar Kamar | Terjadi serentak saat kuota dibuka; menentukan cara sistem menampung lonjakan dan mencegah satu kamar dipesan dua orang (QA-01) |
+| **UC-01** Melihat Katalog Kamar dan Tarif | Paling sering diakses, termasuk saat masa pendaftaran; menentukan cara data kamar dibaca dengan cepat (QA-02) |
+| **UC-04** Membuat Tiket Pengaduan | Laporan tidak boleh hilang; menentukan cara penyimpanan data yang andal (QA-03) |
+| **UC-03** Membayar Sewa | Satu-satunya use case yang melibatkan sistem lain (Sistem Keuangan UMI); menentukan titik integrasi |
+| **UC-09** Login | Dipakai semua use case kecuali UC-01; menentukan pemisahan hak akses per peran |
 
 ## 2.2 Skenario atribut kualitas
 
