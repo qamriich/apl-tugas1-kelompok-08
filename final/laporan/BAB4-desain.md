@@ -159,6 +159,22 @@ IAuth sebenarnya dibutuhkan oleh semua komponen layanan untuk memeriksa hak akse
 ### 4.1.9 Activity diagram
 <!-- PIC: Syifa (T07) · Process View -->
 
+![Gambar 4.x Activity diagram pembuatan dan tindak lanjut tiket pengaduan](../diagram/09-activity.png)
+
+*Gambar 4.x Activity diagram UC-04 Membuat Tiket Pengaduan dan UC-07 Menindaklanjuti Pengaduan (Process View). Driver: QA-03, UC-04, UC-05, UC-07, CRN-03.*
+
+Activity diagram menunjukkan urutan kegiatan dari awal sampai akhir sebuah proses. Diagram dibagi menjadi tiga kolom (*swimlane*): Penghuni, Sistem, dan Pengelola, sehingga terlihat siapa yang melakukan setiap kegiatan. Notasi mengikuti UML 2.5.1: lingkaran hitam adalah awal, lingkaran berbingkai adalah akhir, kotak bersudut tumpul adalah aksi, dan belah ketupat adalah keputusan dengan syarat dalam kurung siku.
+
+Alur yang digambarkan:
+
+1. Penghuni mengisi formulir pengaduan. Sistem memvalidasi isiannya; jika tidak valid, Penghuni diminta memperbaiki.
+2. Sistem menyimpan laporan, nomor tiket, status **Diterima**, dan waktu laporan **dalam satu transaksi** (QA-03). Jika transaksi gagal, semuanya dibatalkan dan Penghuni diberi tahu agar mengirim ulang (CRN-03). Tidak ada laporan yang tersimpan setengah.
+3. Jika berhasil, Penghuni langsung melihat nomor tiketnya, dan Pengelola menerima notifikasi tiket baru.
+4. Pengelola memeriksa laporan; sistem mengubah status menjadi **Diproses** dan memberi tahu Penghuni.
+5. Setelah perbaikan selesai, sistem mengubah status menjadi **Selesai** dan memberi tahu Penghuni, yang dapat melihatnya melalui UC-05.
+
+Proses ini dipilih karena langsung menunjukkan cara rancangan menjawab masalah utama layanan saat ini, yaitu laporan kerusakan yang tenggelam di WhatsApp dan tidak dapat dipantau.
+
 ### 4.1.10 State machine diagram
 <!-- PIC: Syifa (T08) · Process View -->
 
