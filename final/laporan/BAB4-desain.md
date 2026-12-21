@@ -176,7 +176,39 @@ Komponen layanan (Auth, Room, Registration, Ticket, Payment, Notification Servic
 
 ## 4.2 Gaya arsitektur dan pola desain terpilih
 
-<!-- PIC: Selma (T13, T14). Bedakan gaya arsitektur, pola arsitektur, dan pola desain. Gambar gaya/pola arsitektur terpisah dari blueprint. Minimal tiga pola desain, masing-masing dengan diagram kelas. -->
+<!-- PIC: Selma (T13, T14) -->
+
+Rancangan memakai tiga tingkat keputusan yang berbeda cakupannya:
+
+| Tingkat | Pengertian | Pilihan pada sistem ini | Diputuskan pada |
+|---|---|---|---|
+| **Gaya arsitektur** (*architectural style*) | Cara menyusun sistem secara keseluruhan | Modular monolith | Iterasi 1 |
+| **Pola arsitektur** (*architectural pattern*) | Solusi teruji untuk masalah struktur tertentu di dalam sistem | Layered (di dalam setiap modul) dan Event-Driven (alur pendaftaran) | Iterasi 1 dan 2 |
+| **Pola desain** (*design pattern*) | Solusi teruji pada tingkat kelas dan objek di dalam kode | Repository, State, Observer (subbab 4.2.2) | Rincian setelah iterasi |
+
+### 4.2.1 Pola arsitektur
+
+![Gambar 4.x Pola arsitektur Layered dan Event-Driven](../diagram/12-pola-arsitektur.png)
+
+*Gambar 4.x Pola arsitektur Layered dan Event-Driven pada Sistem Informasi Layanan Rusunawa Terpadu. Diagram konseptual (bukan UML baku).*
+
+**A. Pola Layered.** Kode setiap modul (Room, Registration, Ticket, Payment, dan lainnya) dibagi menjadi tiga lapisan: **Presentasi** (halaman web dan validasi input), **Logika Bisnis** (aturan layanan Rusunawa), dan **Akses Data** (membaca dan menulis data). Setiap lapisan hanya memanggil lapisan tepat di bawahnya.
+
+- **Alasan:** pemisahan akses data membuat cara penyimpanan dapat diatur tanpa mengubah logika bisnis. Contohnya, Room Service dapat membaca katalog dari Redis Cache (QA-02), dan Ticket Service dapat menyimpan tiket dalam transaksi ACID (QA-03), tanpa mengubah lapisan presentasi.
+- **Kelebihan:** kode rapi dan mudah dirawat; pengembang tampilan dan pengembang data dapat bekerja terpisah.
+- **Kekurangan:** setiap permintaan melewati beberapa lapisan, sehingga ada sedikit tambahan waktu proses.
+
+**B. Pola Event-Driven.** Dipakai khusus untuk alur pendaftaran kamar (QA-01). Registration Service berperan sebagai **produsen event**: ia tidak menyimpan pendaftaran sendiri, tetapi menerbitkan event ke **broker** RabbitMQ. Registration Worker berperan sebagai **konsumen**: ia mengambil event satu per satu, mengecek kamar, lalu menyimpan pendaftaran. Hasilnya diterbitkan kembali sebagai event dan diteruskan ke pengguna melalui Notification Service. Urutan langkahnya ditunjukkan pada Gambar 4.x (① sampai ⑦).
+
+- **Alasan:** pengirim formulir tidak perlu menunggu penyimpanan selesai, sehingga sistem tetap responsif saat beban puncak (ADR-004).
+- **Kelebihan:** tahan lonjakan permintaan; produsen dan konsumen dapat dikembangkan dan diskalakan terpisah.
+- **Kekurangan:** konfirmasi pendaftaran tidak instan (*eventual consistency*), dan penelusuran kesalahan lebih sulit karena alurnya asinkron.
+
+Kedua pola saling melengkapi: Layered mengatur susunan kode di dalam setiap modul, sedangkan Event-Driven mengatur komunikasi antarbagian pada alur pendaftaran.
+
+### 4.2.2 Pola desain
+
+<!-- PIC: Selma (T14). Repository, State, Observer, masing-masing dengan diagram kelas. -->
 
 ## 4.3 Rancangan berbasis komponen dan cloud
 
