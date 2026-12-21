@@ -9,11 +9,72 @@
 
 ## 2.2 Skenario atribut kualitas
 
-<!-- PIC: Selma (T10). Acuan ISO/IEC 25010. Satu kartu per skenario: sumber, stimulus, artefak, lingkungan, respons, ukuran respons. Tandai fakta / asumsi / target. -->
+<!-- PIC: Selma (T10) -->
 
-## 2.2 Utility tree (prioritas)
+Skenario atribut kualitas menerjemahkan tiga kebutuhan kualitas utama dari hasil wawancara menjadi pernyataan yang dapat diukur. Atribut kualitas mengacu pada model kualitas produk ISO/IEC 25010. Setiap skenario disusun dengan enam elemen dan sengaja **tidak menyebut solusi teknis**. Solusinya baru dipilih pada iterasi ADD di BAB III.
 
-<!-- PIC: Selma (T10). Atribut → penyempurnaan → skenario, nilai (kepentingan bisnis, kesulitan teknis) H/M/L, dan alasannya. -->
+**QA-01: Kinerja pendaftaran serentak** (*Performance Efficiency*: time behaviour, capacity)
+
+| Elemen | Isi |
+|---|---|
+| Sumber stimulus | Calon Penghuni |
+| Stimulus | 500 calon penghuni mengirim formulir pendaftaran kamar secara bersamaan saat kuota dibuka |
+| Artefak | Fungsi pendaftaran kamar (UC-02) dan data ketersediaan kamar |
+| Lingkungan | Beban puncak, pada hari pembukaan pendaftaran |
+| Respons | Sistem menerima semua formulir, memprosesnya tanpa kehilangan data, dan tidak memberikan satu kamar kepada dua pendaftar |
+| Ukuran respons | Waktu tanggap halaman pendaftaran < 2 detik; *downtime* 0% selama masa pendaftaran; 0 kasus pemesanan ganda |
+
+**QA-02: Kemudahan akses katalog kamar dan tarif** (*Usability*, disebut *Interaction Capability* pada ISO/IEC 25010:2023: operability, learnability)
+
+| Elemen | Isi |
+|---|---|
+| Sumber stimulus | Calon Penghuni dan Penghuni |
+| Stimulus | Pengguna mencari kamar kosong dan tarif sewa di setiap lantai |
+| Artefak | Halaman utama dan katalog kamar (UC-01) |
+| Lingkungan | Operasi normal maupun masa pendaftaran; diakses dari komputer atau smartphone |
+| Respons | Sistem menampilkan ketersediaan kamar dan tarif per lantai tanpa perlu menghubungi staf |
+| Ukuran respons | Informasi ditemukan dalam maksimal 3 klik dari halaman utama; waktu muat < 1,5 detik |
+
+**QA-03: Keandalan pencatatan tiket pengaduan** (*Reliability*: fault tolerance, recoverability)
+
+| Elemen | Isi |
+|---|---|
+| Sumber stimulus | Penghuni |
+| Stimulus | Penghuni mengirim laporan kerusakan fasilitas |
+| Artefak | Fungsi pembuatan tiket pengaduan (UC-04) dan data tiket |
+| Lingkungan | Operasi normal, beberapa penghuni aktif bersamaan; termasuk kondisi ketika terjadi gangguan server saat penyimpanan |
+| Respons | Sistem menyimpan laporan secara utuh, memberi nomor tiket dan status awal, atau memberi tahu penghuni bahwa pengiriman gagal sehingga dapat dikirim ulang. Tidak ada laporan yang tersimpan setengah. |
+| Ukuran respons | Keberhasilan pencatatan ≥ 99,99%; 0% laporan yang sudah dikonfirmasi hilang |
+
+**Status angka pada skenario**
+
+Sesuai ketentuan untuk membedakan fakta, asumsi, dan target:
+
+| Angka | Status | Keterangan |
+|---|---|---|
+| Layanan saat ini lewat staf dan WhatsApp, laporan sulit dilacak | **Fakta** | Hasil wawancara (Lampiran B, `/bukti-data`) |
+| 500 pendaftar serentak | **Asumsi** | Perkiraan beban puncak; belum ada data jumlah pendaftar per periode. Akan diperbarui berdasarkan data lapangan (T01). |
+| < 2 detik, *downtime* 0%, 0 pemesanan ganda | **Target** | Ditetapkan tim sebagai batas layanan yang dapat diterima |
+| ≤ 3 klik, < 1,5 detik | **Target** | Ditetapkan tim |
+| ≥ 99,99%, 0% laporan hilang | **Target** | Ditetapkan tim |
+
+Belum ada angka yang berstatus **hasil aktual**, karena sistem belum dibangun. Cara pembuktiannya dibahas pada evaluasi (BAB V).
+
+### 2.2.1 Utility tree (prioritas)
+
+![Gambar 2.x Utility tree Sistem Informasi Layanan Rusunawa Terpadu](../diagram/03-utility-tree.png)
+
+*Gambar 2.x Utility tree Sistem Informasi Layanan Rusunawa Terpadu.*
+
+Utility tree menyusun atribut kualitas menjadi penyempurnaan (*refinement*) dan skenario. Setiap skenario diberi nilai (kepentingan bisnis, kesulitan teknis) dengan skala H (tinggi), M (sedang), L (rendah).
+
+| Skenario | Kepentingan bisnis | Kesulitan teknis | Alasan |
+|---|---|---|---|
+| QA-01 | **H** | **H** | Jika sistem gagal saat pendaftaran dibuka, layanan utama Rusunawa lumpuh dan calon penghuni dirugikan. Menangani ratusan permintaan serentak tanpa pemesanan ganda membutuhkan rancangan khusus. |
+| QA-02 | **M** | **H** | Katalog yang lambat mengganggu, tetapi tidak menghentikan layanan; pengguna masih dapat mencoba lagi. Sulit karena katalog harus tetap cepat saat masa pendaftaran dan datanya harus selalu sesuai ketersediaan kamar sebenarnya. |
+| QA-03 | **H** | **M** | Laporan yang hilang mengulang masalah utama layanan saat ini (laporan tenggelam di WhatsApp). Teknik penyimpanan yang andal sudah tersedia dan umum dipakai, sehingga kesulitannya sedang. |
+
+**Urutan prioritas:** QA-01 (H,H) → QA-03 (H,M) → QA-02 (M,H). Skenario dengan kepentingan bisnis tinggi didahulukan. Urutan ini dipakai sebagai urutan penanganan driver pada iterasi ADD (BAB III).
 
 ## 2.3 Kendala (Constraints)
 
