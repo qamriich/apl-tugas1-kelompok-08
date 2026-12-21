@@ -71,6 +71,30 @@ Konsistensi antar-view dijaga dengan kamus nama yang sama. Contohnya, aktor pada
 ### 4.1.5 Class diagram
 <!-- PIC: Selma (T15) · Logical View -->
 
+![Gambar 4.x Class diagram Sistem Informasi Layanan Rusunawa Terpadu](../diagram/05-class.png)
+
+*Gambar 4.x Class diagram Sistem Informasi Layanan Rusunawa Terpadu (Logical View). Driver: UC-01–UC-09, QA-03.*
+
+Class diagram menunjukkan kelas data utama sistem, beserta atribut, operasi, dan hubungan antarkelas. Notasi mengikuti UML 2.5.1. Angka di ujung garis adalah **multiplisitas**, misalnya "1" dan "0..*" berarti satu objek dapat terhubung dengan nol atau banyak objek lain.
+
+| Kelas | Arti | Hubungan utama |
+|---|---|---|
+| User | Pengguna sistem dengan peran Calon Penghuni, Penghuni, atau Pengelola | Satu User dapat mengajukan banyak Registration dan membuat banyak Ticket |
+| Floor | Lantai Rusunawa, beserta tarif dan fasilitasnya | Satu Floor terdiri atas satu atau lebih Room (komposisi: kamar tidak ada tanpa lantainya) |
+| Room | Kamar, dengan kapasitas dan status ketersediaan | Satu Room dapat dipesan banyak Registration (pada periode berbeda) dan dilaporkan dalam banyak Ticket |
+| Registration | Pendaftaran kamar oleh calon penghuni | Setiap Registration memesan tepat satu Room dan dapat dibayar lewat beberapa Payment (per periode sewa) |
+| Payment | Tagihan dan pembayaran sewa per periode | Milik satu Registration |
+| Ticket | Tiket pengaduan kerusakan | Dibuat oleh satu User, tentang satu Room; statusnya berupa objek TicketState |
+
+Nilai status setiap kelas dibuat tetap dengan **enumeration** agar tidak ada status di luar yang sudah ditentukan:
+
+- **RegistrationStatus:** Menunggu, Diproses, Diterima, Ditolak (sesuai alur antrean pendaftaran, ADR-004)
+- **PaymentStatus:** BelumDibayar, MenungguVerifikasi, Lunas
+- **RoomStatus:** Tersedia, Terisi
+- **Peran:** CalonPenghuni, Penghuni, Pengelola (dipakai Auth Service untuk hak akses)
+
+Status Ticket tidak memakai enumeration, tetapi memakai pola State (subbab 4.2.2), sehingga perpindahan Diterima → Diproses → Selesai dijaga oleh kelas statusnya. Nilai status pada semua kelas sama dengan state machine diagram (4.1.10) dan dengan kamus nama proyek.
+
 ### 4.1.6 Component diagram
 <!-- PIC: Nurul (T19) · Development View -->
 
