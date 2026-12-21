@@ -102,11 +102,29 @@ Utility tree menyusun atribut kualitas menjadi penyempurnaan (*refinement*) dan 
 
 ## 2.3 Kendala (Constraints)
 
-<!-- PIC: Syifa (T04). CON-01 dst.: batasan tetap, sumber, dampak pada desain. Bedakan dari preferensi. -->
+<!-- PIC: Syifa (T04) -->
+
+Kendala adalah batasan yang tidak dapat dipilih atau ditawar oleh tim perancang. Preferensi tim, misalnya pemakaian framework tertentu, tidak dimasukkan sebagai kendala, tetapi dicatat sebagai asumsi pada iterasi ADD.
+
+| ID | Kendala | Sumber | Status | Dampak pada desain |
+|---|---|---|---|---|
+| CON-01 | Sistem harus berbasis web dan dapat diakses dari komputer maupun smartphone | Wawancara: mahasiswa meminta platform online; akses informasi selama ini lewat smartphone | Fakta | Antarmuka Web Frontend yang responsif; tidak ada aplikasi mobile native |
+| CON-02 | Pembayaran harus diverifikasi melalui Sistem Keuangan UMI yang sudah ada | Kebijakan pengelolaan keuangan kampus | Fakta; ketersediaan API **belum dikonfirmasi** | Payment Service terhubung ke Sistem Keuangan UMI; dirancang dengan cadangan verifikasi manual |
+| CON-03 | Sistem dijalankan di server sewaan, karena UMI belum memiliki pusat data sendiri | Keterangan informal; layanan kampus lain juga memakai server sewaan | Asumsi, belum diverifikasi IT UMI | Model penerapan public cloud (IaaS) pada subbab 4.3 |
+| CON-04 | Data pribadi mahasiswi harus dilindungi | UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi | Fakta | Hak akses per peran, enkripsi koneksi, akses terbatas ke data pribadi (4.3.4) |
 
 ## 2.4 Concern arsitektural
 
-<!-- PIC: Syifa (T04). CRN-01 dst.: misalnya hak akses, logging, penanganan kesalahan, backup. -->
+<!-- PIC: Syifa (T04) -->
+
+Concern adalah kebutuhan desain yang tidak muncul sebagai use case atau skenario kualitas tertentu, tetapi tetap harus ditangani oleh arsitektur.
+
+| ID | Concern | Alasan | Ditangani pada |
+|---|---|---|---|
+| CRN-01 | Hak akses per peran (Calon Penghuni, Penghuni, Pengelola) | Data pendaftaran, pembayaran, dan pengaduan hanya boleh diakses pihak yang berwenang | Iterasi 1: Auth Service (IAuth) |
+| CRN-02 | Pencatatan log dan pemantauan sistem | Alur pendaftaran yang asinkron sulit ditelusuri tanpa log; panjang antrean perlu dipantau | Subbab 4.3.5 |
+| CRN-03 | Penanganan kesalahan dan pemberitahuan kegagalan ke pengguna | Pengguna harus tahu jika pendaftaran ditolak atau pengiriman laporan gagal agar dapat mengulang | Iterasi 2 dan 3 (notifikasi hasil, pembatalan transaksi) |
+| CRN-04 | Pencadangan dan pemulihan data | Data pendaftaran, pembayaran, dan pengaduan tidak boleh hilang jika server bermasalah | Subbab 4.3.5 |
 
 ## 2.5 Daftar driver terpilih
 
