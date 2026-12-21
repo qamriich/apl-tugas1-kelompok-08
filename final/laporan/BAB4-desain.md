@@ -178,6 +178,18 @@ Proses ini dipilih karena langsung menunjukkan cara rancangan menjawab masalah u
 ### 4.1.10 State machine diagram
 <!-- PIC: Syifa (T08) · Process View -->
 
+![Gambar 4.x State machine diagram status Ticket dan Registration](../diagram/10-state-machine.png)
+
+*Gambar 4.x State machine diagram status Ticket dan Registration (Process View). Driver: QA-01, QA-03, UC-02, UC-05.*
+
+State machine diagram menunjukkan status yang dapat dimiliki sebuah objek dan peristiwa yang membuatnya berpindah status. Notasi mengikuti UML 2.5.1: kotak bersudut tumpul adalah status (*state*), dan label pada panah ditulis dengan format **peristiwa [syarat] / aksi**.
+
+**A. Ticket.** Tiket dimulai dengan status **Diterima** setelah transaksi penyimpanan berhasil. Pengelola memprosesnya menjadi **Diproses**, lalu menandainya **Selesai** setelah perbaikan. Setiap perpindahan disertai pemberitahuan ke Penghuni. Perpindahan lain, misalnya langsung dari Diterima ke Selesai, tidak diizinkan. Aturan ini diterapkan dengan pola State (subbab 4.2.2).
+
+**B. Registration.** Pendaftaran dimulai dengan status **Menunggu** saat formulir diterima dan event diterbitkan ke antrean. Saat Registration Worker mengambil event, status menjadi **Diproses**. Jika kamar masih tersedia, pendaftaran **Diterima**, kamar ditandai Terisi, dan calon penghuni diberi tahu. Jika kamar sudah penuh, pendaftaran **Ditolak** dan calon penghuni juga diberi tahu. Alur ini sesuai keputusan antrean pada ADR-004.
+
+Nama status pada diagram ini sama persis dengan enumeration dan kelas pada class diagram (4.1.5) serta kamus nama proyek.
+
 ### 4.1.11 Deployment diagram
 <!-- PIC: Nurul (T21) · Physical View -->
 
