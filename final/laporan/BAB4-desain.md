@@ -68,6 +68,20 @@ Konsistensi antar-view dijaga dengan kamus nama yang sama. Contohnya, aktor pada
 ### 4.1.4 Use case diagram
 <!-- PIC: Syifa (T06) · Scenario View -->
 
+![Gambar 4.x Use case diagram Sistem Informasi Layanan Rusunawa Terpadu](../diagram/04-use-case.png)
+
+*Gambar 4.x Use case diagram Sistem Informasi Layanan Rusunawa Terpadu (Scenario View). Driver: UC-01–UC-09.*
+
+Use case diagram menunjukkan siapa saja yang memakai sistem dan layanan apa yang dapat mereka lakukan. Diagram ini adalah "+1" pada model 4+1 views, karena skenarionya menyatukan keempat view lainnya. Notasi mengikuti UML 2.5.1: orang-orangan adalah aktor, elips adalah use case, kotak adalah batas sistem, garis adalah asosiasi, dan panah dengan segitiga kosong adalah generalisasi.
+
+- **Mahasiswa** adalah aktor abstrak (tidak memakai sistem secara langsung). **Calon Penghuni** dan **Penghuni** mewarisi kemampuannya, sehingga keduanya dapat melihat katalog (UC-01) dan login (UC-09). Generalisasi ini dipakai agar diagram tidak dipenuhi garis yang berulang.
+- **Calon Penghuni** dapat mendaftar kamar (UC-02).
+- **Penghuni** dapat membayar sewa (UC-03), membuat tiket pengaduan (UC-04), dan memantau status tiket (UC-05).
+- **Pengelola** memverifikasi pendaftaran (UC-06), menindaklanjuti pengaduan (UC-07), mengelola data kamar (UC-08), dan login (UC-09).
+- **Sistem Keuangan UMI** adalah aktor sekunder berupa sistem eksternal, yang terlibat dalam pembayaran sewa (UC-03) sesuai kendala CON-02.
+
+Daftar dan deskripsi lengkap setiap use case ada pada subbab 2.1.
+
 ### 4.1.5 Class diagram
 <!-- PIC: Selma (T15) · Logical View -->
 
@@ -141,41 +155,6 @@ IAuth sebenarnya dibutuhkan oleh semua komponen layanan untuk memeriksa hak akse
 
 ### 4.1.8 Sequence diagram
 <!-- PIC: Selma (T16) · Process View -->
-
-![Gambar 4.x Sequence diagram Mendaftar Kamar (UC-02)](../diagram/08-sequence.png)
-
-*Gambar 4.x Sequence diagram Mendaftar Kamar (UC-02) pada Sistem Informasi Layanan Rusunawa Terpadu (Process View). Driver: UC-02, QA-01.*
-
-Sequence diagram menunjukkan urutan pesan antarkomponen ketika sistem menjalankan satu use case. Diagram ini menggambarkan **UC-02 Mendaftar Kamar**, karena use case inilah yang menanggung driver kinerja QA-01 (pendaftaran serentak dengan respons kurang dari 2 detik) dan menjadi alasan dipilihnya antrean RabbitMQ pada ADR-004. Notasi mengikuti UML 2.5.1:
-
-- Garis putus-putus vertikal adalah **lifeline** (peserta interaksi), dan kotak sempit di atasnya menunjukkan saat peserta sedang aktif memproses.
-- **Panah tertutup** adalah pesan sinkron (pengirim menunggu balasan), **panah terbuka** adalah pesan asinkron (pengirim tidak menunggu), dan **garis putus-putus** adalah balasan.
-- Angka di depan label menunjukkan urutan pesan. Kotak **alt** adalah fragmen pilihan: hanya satu dari dua jalur yang dijalankan sesuai syarat di dalam tanda kurung siku.
-
-Pesertanya adalah satu aktor, **Calon Penghuni**, dan tujuh komponen: Web Frontend, Registration Service, RabbitMQ, Registration Worker, Room Service (antarmuka IRoom), MySQL Database, dan Notification Service (antarmuka INotification). Nama-namanya sama dengan component diagram (4.1.6) dan kamus nama proyek. Login (UC-09) dan pemeriksaan hak akses lewat IAuth tidak digambar agar diagram fokus pada alur pendaftaran.
-
-Alurnya terbagi dua bagian yang dipisahkan garis putus-putus mendatar pada diagram.
-
-**Bagian 1: pengajuan (langkah 1–5).** Calon Penghuni mengirim formulir melalui Web Frontend (1). Web Frontend meneruskannya ke Registration Service (2), yang menerbitkan event pendaftaran ke RabbitMQ (3) tanpa menunggu pemrosesannya. Registration Service lalu membalas dengan status **Menunggu** (4), dan Web Frontend menampilkan pesan “pendaftaran sedang diproses” kepada pengguna (5). Pada bagian ini tidak ada penulisan ke MySQL Database.
-
-**Bagian 2: pemrosesan oleh Registration Worker (langkah 6–17).** Registration Worker menerima event dari RabbitMQ (6), lalu menanyakan ketersediaan kamar kepada Room Service lewat IRoom (7). Room Service membaca status kamar dari MySQL Database (8–9) dan menjawab tersedia atau penuh (10). Hasilnya menentukan jalur pada kotak **alt**:
-
-| Jalur | Syarat | Langkah |
-|---|---|---|
-| Diterima | Kamar tersedia | Worker menyimpan Registration berstatus **Diterima** dalam satu transaksi (11), meminta Room Service mengubah status kamar menjadi **Terisi** (12), dan memberi tahu Notification Service bahwa status berubah menjadi Diterima (13) |
-| Ditolak | Kamar penuh (Terisi) | Worker menyimpan Registration berstatus **Ditolak** (14) dan memberi tahu Notification Service bahwa status berubah menjadi Ditolak (15) |
-
-Setelah salah satu jalur selesai, Registration Worker mengirim **ACK** ke RabbitMQ sebagai tanda event sudah selesai diproses (16), dan Notification Service mengirim hasil pendaftaran kepada Calon Penghuni (17).
-
-Hal penting yang terlihat pada diagram:
-
-1. **Respons cepat tanpa menunggu basis data (QA-01).** Langkah 1–5 hanya menerima formulir dan menaruh event ke antrean, sehingga pengguna mendapat respons sebelum pendaftarannya diproses. Konsekuensinya, hasil resmi baru diterima beberapa saat kemudian (*eventual consistency*), sesuai ADR-004.
-2. **Keputusan ketersediaan kamar diambil oleh worker dari data utama.** Worker memproses event satu per satu dan membaca status kamar dari MySQL Database (langkah 7–10), sehingga dua pendaftar tidak dapat sama-sama memperoleh kamar yang sama (*race condition*).
-3. **Pendaftaran tidak hilang.** ACK baru dikirim pada langkah 16, setelah data tersimpan. Jika worker berhenti sebelum itu, event masih ada di antrean *durable* dan dapat diproses ulang.
-4. **Pengubah status tidak mengenal cara notifikasi dikirim.** Registration Worker hanya memanggil onStatusBerubah pada INotification (langkah 13 dan 15). Ini adalah penerapan pola Observer (4.2.2 bagian C).
-5. **Nilai status konsisten dengan diagram lain.** Urutan Menunggu → Diterima/Ditolak dan status kamar Tersedia → Terisi sama dengan class diagram (4.1.5), state machine diagram (4.1.10), dan kamus nama.
-
-<!-- Nomor gambar "4.x" disesuaikan saat penggabungan laporan. -->
 
 ### 4.1.9 Activity diagram
 <!-- PIC: Syifa (T07) · Process View -->
