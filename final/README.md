@@ -39,14 +39,14 @@ Status hanya boleh: **Selesai**, **Tunda**, atau **Gagal**. Perbarui kolom statu
 | T07 | Activity diagram | A3 | 4.1.9 | Tunda | | 
 | T08 | State machine diagram | A3 | 4.1.10 | Tunda | | 
 | T09 | Kesimpulan dan rekomendasi | A3 | BAB VI | Tunda | | 
-| T10 | Skenario QA dan utility tree | A2 | 2.2 | Tunda | | 
-| T11 | Peta iterasi ADD | A2 | 3.1 | Tunda | | 
-| T12 | Catatan iterasi 1–4 (≥2 alternatif per driver) | A2 | 3.2 | Tunda | | 
-| T13 | Gambar gaya/pola arsitektur | A2 | 4.2 | Tunda | | 
-| T14 | Tiga pola desain + diagram kelas | A2 | 4.2 | Tunda | | 
-| T15 | Class diagram | A2 | 4.1.5 | Tunda | | 
-| T16 | Sequence diagram | A2 | 4.1.8 | Tunda | | 
-| T17 | Daftar pustaka IEEE (≥5 sumber) | A2 | Referensi | Tunda | | 
+| T10 | ... | A2 | 2.2 | Selesai | Subbab 2.2, commit 4e9080c & 4b7c4da |
+| T11 | ... | A2 | 3.1 | Selesai | Subbab 3.1, commit bc8f12b |
+| T12 | ... | A2 | 3.2 | Selesai | Subbab 3.2, commit 9560341 |
+| T13 | ... | A2 | 4.2 | Selesai | Subbab 4.2, commit 9091f0f & ef7d630 |
+| T14 | ... | A2 | 4.2 | Selesai | Subbab 4.2.2, commit cd60f71 & 76c35de |
+| T15 | ... | A2 | 4.1.5 | Selesai | Subbab 4.1.5, commit 488e801 & 62e1ec5 |
+| T16 | ... | A2 | 4.1.8 | Selesai | Subbab 4.1.8, commit 109bdbf  |
+| T17 | ... | A2 | Referensi | Selesai | final/laporan/daftar-pustaka.md, commit  | 
 | T18 | Diagram konteks, blueprint, pemetaan 4+1 views | A1 | 4.1.1–4.1.3 | Selesai |Gambar 4.1, 4.2, subbab 4.1.1–4.1.3, commit 27ba5aa & 9727684 |
 | T19 | Component diagram | A1 | 4.1.6 | Selesai | Subbab 4.1.6, commit 2f554ae & 563d365 | 
 | T20 | Package diagram | A1 | 4.1.7 | Tunda | | 
