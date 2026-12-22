@@ -95,4 +95,27 @@ Keputusan arsitektur yang berdampak besar dicatat sebagai ADR. Versi lengkapnya 
 
 ## 5.3 Pelacakan driver ke keputusan
 
-<!-- Matriks: driver prioritas tinggi → iterasi → ADR/keputusan → diagram → hasil evaluasi → status → tindak lanjut. -->
+<!-- PIC: Nurul (T25) -->
+
+Matriks berikut menelusuri setiap driver prioritas tinggi dari BAB II sampai ke iterasi yang menanganinya, keputusan arsitektur, diagram tempat keputusan itu terlihat, dan hasil evaluasi ATAM (5.1). Kolom status memakai istilah yang sama dengan subbab 3.5: **tertangani secara rancangan** berarti sudah ada keputusan dan diagramnya, tetapi belum dibuktikan dengan pengukuran.
+
+| Driver | Iterasi | Keputusan / ADR | Diagram | Hasil evaluasi (5.1) | Status | Tindak lanjut |
+|---|---|---|---|---|---|---|
+| **QA-01** Pendaftaran serentak | 2 | Antrean RabbitMQ + Registration Worker (ADR-004) | Blueprint jalur ②, component, sequence, state machine (Registration), deployment | S1, S2, T1, R1, R2, N1 | Tertangani secara rancangan; belum diukur | Uji beban 500 permintaan; pantau panjang antrean |
+| **QA-03** Keandalan tiket pengaduan | 3 | Transaksi ACID MySQL (ADR-005) | Blueprint jalur ③, component, activity, state machine (Ticket), pola State | T3, R2, **R3** | Tertangani secara rancangan; mitigasi R3 ditambahkan | Pencadangan log transaksi; uji kegagalan saat penyimpanan |
+| **QA-02** Akses katalog | 4 | Redis Cache *cache-aside* (ADR-005) | Blueprint jalur ①, component, pola Repository, deployment | S3, T2, N2 | Tertangani secara rancangan; belum diukur | Ukur waktu muat katalog saat uji beban QA-01 |
+| **UC-02** Mendaftar Kamar | 1–2 | Registration Service, IRegistration, antrean (ADR-004) | Use case, sequence, state machine | N1 | Tertangani | – |
+| **UC-01** Melihat Katalog | 1, 4 | Room Service, IRoom, Redis Cache | Use case, component, class | N2 | Tertangani | – |
+| **UC-04** Membuat Tiket | 1, 3 | Ticket Service, ITicket, transaksi ACID | Use case, activity, state machine | R3 | Tertangani | Sama dengan QA-03 |
+| **UC-03** Membayar Sewa | 1, 3 | Payment Service, IPayment, REST API Keuangan | Use case, component, deployment | R4 | Tertangani dengan asumsi API tersedia | Konfirmasi API ke Bagian Keuangan |
+| **UC-09** Login | 1 | Auth Service, IAuth | Use case, component, package | N3 | Tertangani | – |
+| **CON-01** Berbasis web dan responsif | 1 | Web Frontend diakses lewat browser | Konteks, blueprint, deployment | – | Tertangani | – |
+| **CON-02** Verifikasi pembayaran lewat Sistem Keuangan UMI | 3 | REST API dengan cadangan verifikasi manual | Konteks, component, deployment | R4 | Tertangani dengan asumsi | Konfirmasi API |
+| **CON-03** Server sewaan | – (4.3) | IaaS public cloud, pusat data di Indonesia | Deployment | R4 (asumsi lokasi server) | Tertangani dengan asumsi | Konfirmasi kebijakan server ke unit TI UMI |
+| **CON-04** Pelindungan data pribadi | 1, 4.3 | Hak akses per peran, HTTPS, jaringan privat | Deployment | N3 | Tertangani | – |
+| **CRN-01** Hak akses per peran | 1 | Auth Service (IAuth) | Component, package | N3 | Tertangani | – |
+| **CRN-02** Log dan pemantauan | – (4.3.5) | Pemantauan node dan panjang antrean, log terpusat | – | R1 | Tertangani secara rancangan | Terapkan sejak awal operasi |
+| **CRN-03** Penanganan kesalahan | 2–3 | Notifikasi hasil pendaftaran, pembatalan transaksi tiket | Sequence, activity | – | Tertangani | – |
+| **CRN-04** Pencadangan dan pemulihan | – (4.3.5) | Cadangan harian + log transaksi (mitigasi R3) | – | R3 | Tertangani secara rancangan | Uji pemulihan berkala |
+
+**Ringkasan.** Seluruh driver prioritas tinggi memiliki jejak yang lengkap dari kebutuhan sampai keputusan dan diagram. Tidak ada driver yang belum tertangani. Tiga driver (UC-03, CON-02, CON-03) bergantung pada asumsi yang perlu dikonfirmasi kepada pihak kampus, dan ketiga skenario kualitas masih perlu dibuktikan dengan pengujian pada prototipe.
