@@ -35,7 +35,7 @@ Kebutuhan fungsional diturunkan dari hasil wawancara (Lampiran B) dan dirumuskan
 
 <!-- PIC: Selma (T10) -->
 
-Skenario atribut kualitas menerjemahkan tiga kebutuhan kualitas utama dari hasil wawancara menjadi pernyataan yang dapat diukur. Atribut kualitas mengacu pada model kualitas produk ISO/IEC 25010. Setiap skenario disusun dengan enam elemen dan sengaja **tidak menyebut solusi teknis**. Solusinya baru dipilih pada iterasi ADD di BAB III.
+Tiga kebutuhan kualitas utama dari wawancara dirumuskan menjadi skenario terukur yang mengacu pada model kualitas produk ISO/IEC 25010 [2]. Setiap skenario memiliki enam elemen dan sengaja **tidak menyebut solusi teknis**; solusinya dipilih pada iterasi ADD (BAB III).
 
 **QA-01: Kinerja pendaftaran serentak** (*Performance Efficiency*: time behaviour, capacity)
 
@@ -70,41 +70,37 @@ Skenario atribut kualitas menerjemahkan tiga kebutuhan kualitas utama dari hasil
 | Respons | Sistem menyimpan laporan secara utuh, memberi nomor tiket dan status awal, atau memberi tahu penghuni bahwa pengiriman gagal sehingga dapat dikirim ulang. Tidak ada laporan yang tersimpan setengah. |
 | Ukuran respons | Keberhasilan pencatatan ≥ 99,99%; 0% laporan yang sudah dikonfirmasi hilang |
 
-**Status angka pada skenario**
-
-Sesuai ketentuan untuk membedakan fakta, asumsi, dan target:
+**Status angka pada skenario** (fakta, asumsi, atau target):
 
 | Angka | Status | Keterangan |
 |---|---|---|
 | Layanan saat ini lewat staf dan WhatsApp, laporan sulit dilacak | **Fakta** | Hasil wawancara (Lampiran B, `/bukti-data`) |
 | 500 pendaftar serentak | **Asumsi** | Perkiraan beban puncak; belum ada data jumlah pendaftar per periode. Akan diperbarui berdasarkan data lapangan (T01). |
-| < 2 detik, *downtime* 0%, 0 pemesanan ganda | **Target** | Ditetapkan tim sebagai batas layanan yang dapat diterima |
-| ≤ 3 klik, < 1,5 detik | **Target** | Ditetapkan tim |
-| ≥ 99,99%, 0% laporan hilang | **Target** | Ditetapkan tim |
+| QA-01: < 2 detik, *downtime* 0%, 0 pemesanan ganda; QA-02: ≤ 3 klik, < 1,5 detik; QA-03: ≥ 99,99%, 0% laporan hilang | **Target** | Ditetapkan tim sebagai batas layanan yang dapat diterima |
 
-Belum ada angka yang berstatus **hasil aktual**, karena sistem belum dibangun. Cara pembuktiannya dibahas pada evaluasi (BAB V).
+Belum ada angka berstatus **hasil aktual** karena sistem belum dibangun; cara pembuktiannya dibahas pada BAB V.
 
 ### 2.2.1 Utility tree (prioritas)
 
-![Gambar 2.x Utility tree Sistem Informasi Layanan Rusunawa Terpadu](../diagram/03-utility-tree.png)
+![Gambar 2.1 Utility tree Sistem Informasi Layanan Rusunawa Terpadu](../diagram/03-utility-tree.png)
 
-*Gambar 2.x Utility tree Sistem Informasi Layanan Rusunawa Terpadu.*
+*Gambar 2.1 Utility tree Sistem Informasi Layanan Rusunawa Terpadu.*
 
-Utility tree menyusun atribut kualitas menjadi penyempurnaan (*refinement*) dan skenario. Setiap skenario diberi nilai (kepentingan bisnis, kesulitan teknis) dengan skala H (tinggi), M (sedang), L (rendah).
+Utility tree menyusun atribut kualitas menjadi penyempurnaan (*refinement*) dan skenario, masing-masing dinilai (kepentingan bisnis, kesulitan teknis) dengan skala H, M, L.
 
 | Skenario | Kepentingan bisnis | Kesulitan teknis | Alasan |
 |---|---|---|---|
-| QA-01 | **H** | **H** | Jika sistem gagal saat pendaftaran dibuka, layanan utama Rusunawa lumpuh dan calon penghuni dirugikan. Menangani ratusan permintaan serentak tanpa pemesanan ganda membutuhkan rancangan khusus. |
-| QA-02 | **M** | **H** | Katalog yang lambat mengganggu, tetapi tidak menghentikan layanan; pengguna masih dapat mencoba lagi. Sulit karena katalog harus tetap cepat saat masa pendaftaran dan datanya harus selalu sesuai ketersediaan kamar sebenarnya. |
-| QA-03 | **H** | **M** | Laporan yang hilang mengulang masalah utama layanan saat ini (laporan tenggelam di WhatsApp). Teknik penyimpanan yang andal sudah tersedia dan umum dipakai, sehingga kesulitannya sedang. |
+| QA-01 | **H** | **H** | Jika sistem gagal saat pendaftaran dibuka, layanan utama lumpuh. Ratusan permintaan serentak tanpa pemesanan ganda membutuhkan rancangan khusus. |
+| QA-02 | **M** | **H** | Katalog lambat mengganggu tetapi tidak menghentikan layanan. Sulit karena katalog harus tetap cepat saat masa pendaftaran dan selalu sesuai ketersediaan kamar sebenarnya. |
+| QA-03 | **H** | **M** | Laporan hilang mengulang masalah utama saat ini (laporan tenggelam di WhatsApp). Teknik penyimpanan andal sudah umum dipakai, sehingga kesulitannya sedang. |
 
-**Urutan prioritas:** QA-01 (H,H) → QA-03 (H,M) → QA-02 (M,H). Skenario dengan kepentingan bisnis tinggi didahulukan. Urutan ini dipakai sebagai urutan penanganan driver pada iterasi ADD (BAB III).
+**Urutan prioritas:** QA-01 (H,H) → QA-03 (H,M) → QA-02 (M,H); kepentingan bisnis tinggi didahulukan. Urutan ini menjadi urutan iterasi ADD (BAB III).
 
 ## 2.3 Kendala (Constraints)
 
 <!-- PIC: Syifa (T04) -->
 
-Kendala adalah batasan yang tidak dapat dipilih atau ditawar oleh tim perancang. Preferensi tim, misalnya pemakaian framework tertentu, tidak dimasukkan sebagai kendala, tetapi dicatat sebagai asumsi pada iterasi ADD.
+Kendala adalah batasan yang tidak dapat ditawar oleh tim perancang; preferensi tim (misalnya framework tertentu) dicatat sebagai asumsi pada iterasi ADD.
 
 | ID | Kendala | Sumber | Status | Dampak pada desain |
 |---|---|---|---|---|
@@ -130,24 +126,24 @@ Concern adalah kebutuhan desain yang tidak muncul sebagai use case atau skenario
 
 <!-- PIC: Syifa (T05) -->
 
-Seluruh driver dikumpulkan menjadi satu daftar. Prioritas skenario kualitas mengikuti utility tree (subbab 2.2.1). Status awal adalah status sebelum iterasi ADD dimulai; status akhir dirangkum pada subbab 3.5 dan matriks pelacakan (5.3).
+Seluruh driver dikumpulkan menjadi satu daftar dengan prioritas skenario kualitas mengikuti utility tree (2.2.1). Sebelum iterasi ADD dimulai, semua driver berstatus **belum ditangani**; status akhirnya dirangkum pada subbab 3.5 dan matriks pelacakan (5.3).
 
-| ID | Driver | Jenis | Prioritas | Status awal | Direncanakan pada |
-|---|---|---|---|---|---|
-| QA-01 | Kinerja pendaftaran serentak | Skenario kualitas | Tinggi (H,H) | Belum ditangani | Iterasi 2 |
-| QA-03 | Keandalan pencatatan tiket pengaduan | Skenario kualitas | Tinggi (H,M) | Belum ditangani | Iterasi 3 |
-| QA-02 | Kemudahan akses katalog kamar dan tarif | Skenario kualitas | Sedang (M,H) | Belum ditangani | Iterasi 4 |
-| UC-02 | Mendaftar Kamar | Use case utama | Tinggi | Belum ditangani | Iterasi 1–2 |
-| UC-01 | Melihat Katalog Kamar dan Tarif | Use case utama | Tinggi | Belum ditangani | Iterasi 1, 4 |
-| UC-04 | Membuat Tiket Pengaduan | Use case utama | Tinggi | Belum ditangani | Iterasi 1, 3 |
-| UC-03 | Membayar Sewa | Use case utama | Tinggi | Belum ditangani | Iterasi 1, 3 |
-| UC-09 | Login | Use case utama | Tinggi | Belum ditangani | Iterasi 1 |
-| UC-05, UC-06, UC-07, UC-08 | Use case pendukung | Use case | Sedang | Belum ditangani | Iterasi 1, 3, 4 |
-| CON-01 | Berbasis web dan responsif | Kendala | Wajib | Belum ditangani | Iterasi 1 |
-| CON-02 | Verifikasi pembayaran melalui Sistem Keuangan UMI | Kendala | Wajib | Belum ditangani | Iterasi 3 |
-| CON-03 | Server sewaan | Kendala (asumsi) | Wajib | Belum ditangani | Subbab 4.3 |
-| CON-04 | Pelindungan data pribadi | Kendala | Wajib | Belum ditangani | Iterasi 1, subbab 4.3.4 |
-| CRN-01 | Hak akses per peran | Concern | Tinggi | Belum ditangani | Iterasi 1 |
-| CRN-02 | Log dan pemantauan | Concern | Sedang | Belum ditangani | Subbab 4.3.5 |
-| CRN-03 | Penanganan kesalahan | Concern | Sedang | Belum ditangani | Iterasi 2–3 |
-| CRN-04 | Pencadangan dan pemulihan | Concern | Tinggi | Belum ditangani | Subbab 4.3.5 |
+| ID | Driver | Jenis | Prioritas | Direncanakan pada |
+|---|---|---|---|---|
+| QA-01 | Kinerja pendaftaran serentak | Skenario kualitas | Tinggi (H,H) | Iterasi 2 |
+| QA-03 | Keandalan pencatatan tiket pengaduan | Skenario kualitas | Tinggi (H,M) | Iterasi 3 |
+| QA-02 | Kemudahan akses katalog kamar dan tarif | Skenario kualitas | Sedang (M,H) | Iterasi 4 |
+| UC-02 | Mendaftar Kamar | Use case utama | Tinggi | Iterasi 1–2 |
+| UC-01 | Melihat Katalog Kamar dan Tarif | Use case utama | Tinggi | Iterasi 1, 4 |
+| UC-04 | Membuat Tiket Pengaduan | Use case utama | Tinggi | Iterasi 1, 3 |
+| UC-03 | Membayar Sewa | Use case utama | Tinggi | Iterasi 1, 3 |
+| UC-09 | Login | Use case utama | Tinggi | Iterasi 1 |
+| UC-05, UC-06, UC-07, UC-08 | Use case pendukung | Use case | Sedang | Iterasi 1, 3, 4 |
+| CON-01 | Berbasis web dan responsif | Kendala | Wajib | Iterasi 1 |
+| CON-02 | Verifikasi pembayaran melalui Sistem Keuangan UMI | Kendala | Wajib | Iterasi 3 |
+| CON-03 | Server sewaan | Kendala (asumsi) | Wajib | Subbab 4.3 |
+| CON-04 | Pelindungan data pribadi | Kendala | Wajib | Iterasi 1, subbab 4.3.4 |
+| CRN-01 | Hak akses per peran | Concern | Tinggi | Iterasi 1 |
+| CRN-02 | Log dan pemantauan | Concern | Sedang | Subbab 4.3.5 |
+| CRN-03 | Penanganan kesalahan | Concern | Sedang | Iterasi 2–3 |
+| CRN-04 | Pencadangan dan pemulihan | Concern | Tinggi | Subbab 4.3.5 |

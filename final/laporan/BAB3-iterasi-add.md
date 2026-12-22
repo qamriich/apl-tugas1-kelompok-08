@@ -6,7 +6,7 @@
 
 <!-- PIC: Selma (T11) -->
 
-Rancangan disusun dengan metode Attribute-Driven Design (ADD) 3.0. Karena layanan Rusunawa belum memiliki sistem informasi, proyek ini termasuk jenis ***greenfield***: rancangan dimulai dari nol. Langkah 1 ADD (meninjau masukan dan menetapkan driver) sudah dilakukan pada BAB II. Langkah 2–7 diulang dalam empat iterasi:
+Rancangan disusun dengan metode Attribute-Driven Design (ADD) 3.0 [3]. Karena layanan Rusunawa belum memiliki sistem informasi, proyek ini termasuk jenis ***greenfield***: rancangan dimulai dari nol. Langkah 1 ADD (meninjau masukan dan menetapkan driver) sudah dilakukan pada BAB II. Langkah 2–7 diulang dalam empat iterasi:
 
 - **Langkah 2:** menetapkan tujuan iterasi dan driver yang ditangani.
 - **Langkah 3:** memilih elemen sistem yang dirancang.
@@ -19,20 +19,19 @@ Iterasi pertama membentuk struktur keseluruhan sistem. Iterasi berikutnya menang
 
 | Iterasi | Tujuan | Driver | Elemen yang dirancang | Konsep desain yang dipertimbangkan | Keluaran |
 |---|---|---|---|---|---|
-| **1** | Menetapkan struktur keseluruhan sistem | UC-01–UC-09; kendala sistem berbasis web dan integrasi Sistem Keuangan UMI; concern hak akses | Sistem secara keseluruhan | Gaya arsitektur: Monolithic, Microservices, Modular monolith; pola Layered | Pembagian lapisan dan modul, Web Frontend dan enam komponen layanan, Auth Service (IAuth), sketsa awal blueprint |
+| **1** | Menetapkan struktur keseluruhan sistem | UC-01–UC-09; CON-01, CON-02, CON-04; CRN-01 | Sistem secara keseluruhan | Gaya arsitektur: Monolithic, Microservices, Modular monolith; pola Layered | Pembagian lapisan dan modul, Web Frontend dan enam komponen layanan, Auth Service (IAuth), sketsa awal blueprint |
 | **2** | Menangani pendaftaran serentak | **QA-01**, UC-02 | Alur pendaftaran: Registration Service dan penyimpanan pendaftaran | Taktik *Manage Demand* (antrean); alternatif: tulis langsung dengan penguncian baris, antrean Redis, antrean RabbitMQ; pola Event-Driven | RabbitMQ, Registration Worker, antarmuka IRoom untuk cek kamar, **ADR-004** |
-| **3** | Menjamin tiket pengaduan dan pembayaran tercatat andal | **QA-03**, UC-03, UC-04, UC-05; kendala integrasi Sistem Keuangan UMI | Ticket Service, Payment Service, MySQL Database | Taktik transaksi; alternatif: transaksi ACID MySQL, basis data NoSQL, antrean asinkron; integrasi: REST API vs unggah bukti bayar manual | Transaksi ACID untuk tiket dan pembayaran, ITicket, IPayment, INotification, sambungan REST API ke Sistem Keuangan UMI, **ADR-005** (bagian tiket) |
+| **3** | Menjamin tiket pengaduan dan pembayaran tercatat andal | **QA-03**, UC-03, UC-04, UC-05; CON-02 | Ticket Service, Payment Service, MySQL Database | Taktik transaksi; alternatif: transaksi ACID MySQL, basis data NoSQL, antrean asinkron; integrasi: REST API vs unggah bukti bayar manual | Transaksi ACID untuk tiket dan pembayaran, ITicket, IPayment, INotification, sambungan REST API ke Sistem Keuangan UMI, **ADR-005** (bagian tiket) |
 | **4** | Mempercepat akses katalog kamar dan tarif | **QA-02**, UC-01, UC-08 | Room Service dan penyimpanan data kamar | Taktik *Maintain Multiple Copies of Data* (cache); alternatif: baca langsung MySQL dengan indeks, cache Redis, halaman statis berkala | Redis Cache dengan pola *cache-aside* dan pembaruan cache, **ADR-005** (bagian katalog), blueprint final |
 
 Hasil akhir keempat iterasi digambarkan pada BAB IV: blueprint (4.1.2), component diagram (4.1.6), dan deployment diagram (4.1.11). Status setiap driver setelah iterasi terakhir dirangkum pada matriks pelacakan (5.3).
 
-<!-- ID kendala (CON) dan concern (CRN) menunggu BAB II (Syifa, T04). Setelah ada, ganti deskripsi kendala/concern pada kolom Driver dengan ID-nya. -->
 
 ## 3.2 Catatan iterasi 1: struktur keseluruhan sistem
 
 <!-- PIC: Selma (T12) -->
 
-**Langkah 2 – Tujuan dan driver.** Menetapkan struktur awal sistem yang mampu menampung semua use case utama (UC-01–UC-09), memenuhi kendala sistem berbasis web dan integrasi dengan Sistem Keuangan UMI, serta menangani concern hak akses per peran. Struktur ini juga harus menyisakan ruang untuk menangani QA-01, QA-02, dan QA-03 pada iterasi berikutnya.
+**Langkah 2 – Tujuan dan driver.** Menetapkan struktur awal sistem yang mampu menampung semua use case utama (UC-01–UC-09), memenuhi kendala berbasis web (CON-01), integrasi dengan Sistem Keuangan UMI (CON-02), dan pelindungan data pribadi (CON-04), serta menangani hak akses per peran (CRN-01). Struktur ini juga harus menyisakan ruang untuk menangani QA-01, QA-02, dan QA-03 pada iterasi berikutnya.
 
 **Langkah 3 – Elemen.** Sistem secara keseluruhan (proyek *greenfield*).
 
@@ -44,7 +43,7 @@ Hasil akhir keempat iterasi digambarkan pada BAB IV: blueprint (4.1.2), componen
 | B. Microservices (setiap layanan menjadi aplikasi dan server terpisah) | Setiap layanan dapat diskalakan sendiri | Terlalu rumit dan mahal untuk skala Rusunawa: banyak server, komunikasi antarlayanan lewat jaringan, pemantauan lebih sulit |
 | **C. Modular monolith + Event-Driven untuk alur tertentu** | Satu aplikasi yang mudah dipasang, tetapi modulnya terpisah jelas lewat antarmuka; alur yang berat (pendaftaran) dapat dipisah ke pemrosesan asinkron | Disiplin pembagian modul harus dijaga; perlu komponen tambahan untuk alur asinkron |
 
-**Pilihan: C.** Rasional: kebutuhan kualitas yang berat hanya ada pada alur tertentu (pendaftaran), sehingga tidak perlu memecah seluruh sistem menjadi microservices. Pembagian modul yang tegas menjaga *loose coupling*, dan pemrosesan asinkron dapat ditambahkan khusus untuk pendaftaran pada iterasi 2. Setiap modul memakai pola **Layered** (presentasi, logika bisnis, akses data).
+**Pilihan: C.** Rasional: kebutuhan kualitas yang berat hanya ada pada alur tertentu (pendaftaran), sehingga tidak perlu memecah seluruh sistem menjadi microservices. Pembagian modul yang tegas menjaga *loose coupling*, dan pemrosesan asinkron dapat ditambahkan khusus untuk pendaftaran pada iterasi 2. Setiap modul memakai pola **Layered** (presentasi, logika bisnis, akses data) [4].
 
 **Asumsi:** aplikasi dibangun dengan framework Laravel (PHP) karena umum dipakai dan mendukung antrean serta cache. Asumsi ini dapat diganti framework lain tanpa mengubah struktur arsitektur.
 
@@ -53,7 +52,7 @@ Hasil akhir keempat iterasi digambarkan pada BAB IV: blueprint (4.1.2), componen
 | Elemen | Tanggung jawab | Antarmuka |
 |---|---|---|
 | Web Frontend | Antarmuka pengguna untuk Calon Penghuni, Penghuni, Pengelola | Membutuhkan antarmuka semua layanan |
-| Auth Service | Login dan pemeriksaan hak akses per peran (concern hak akses) | Menyediakan IAuth |
+| Auth Service | Login dan pemeriksaan hak akses per peran (CRN-01) | Menyediakan IAuth |
 | Room Service | Data kamar, lantai, tarif, ketersediaan | Menyediakan IRoom |
 | Registration Service | Pendaftaran kamar | Menyediakan IRegistration |
 | Ticket Service | Tiket pengaduan | Menyediakan ITicket |
@@ -68,9 +67,9 @@ Hasil akhir keempat iterasi digambarkan pada BAB IV: blueprint (4.1.2), componen
 | Driver | Status | Keterangan |
 |---|---|---|
 | UC-01–UC-09 | Sebagian | Setiap use case sudah punya komponen penanggung jawab; detail alur dirancang di iterasi berikutnya |
-| Kendala berbasis web | Tertangani | Web Frontend diakses lewat browser |
-| Kendala integrasi Sistem Keuangan UMI | Belum | Dirancang pada iterasi 3 |
-| Concern hak akses | Tertangani | Auth Service (IAuth) |
+| CON-01 Berbasis web | Tertangani | Web Frontend diakses lewat browser |
+| CON-02 Integrasi Sistem Keuangan UMI | Belum | Dirancang pada iterasi 3 |
+| CRN-01 Hak akses per peran | Tertangani | Auth Service (IAuth) |
 | QA-01, QA-02, QA-03 | Belum | Dirancang pada iterasi 2, 3, dan 4 |
 
 ## 3.3 Catatan iterasi 2: pendaftaran serentak (QA-01)
@@ -79,13 +78,13 @@ Hasil akhir keempat iterasi digambarkan pada BAB IV: blueprint (4.1.2), componen
 
 **Langkah 3 – Elemen.** Alur pendaftaran: Registration Service dan penyimpanan data pendaftaran.
 
-**Langkah 4 – Konsep desain.** Taktik yang dipakai adalah *Manage Demand* dengan antrean, yaitu menampung lonjakan permintaan lalu memprosesnya bertahap.
+**Langkah 4 – Konsep desain.** Taktik yang dipakai adalah *Manage Demand* dengan antrean [5], yaitu menampung lonjakan permintaan lalu memprosesnya bertahap.
 
 | Alternatif | Kelebihan | Kekurangan |
 |---|---|---|
 | A. Tulis langsung ke MySQL dengan penguncian baris kamar | Paling sederhana; konfirmasi langsung | Semua permintaan menunggu basis data; risiko *timeout* saat beban puncak |
 | B. Antrean di Redis | Web Server langsung merespons; tidak perlu server baru | Pesan dapat hilang jika Redis berhenti sebelum data tersimpan ke disk; mengganggu peran Redis sebagai cache |
-| **C. Antrean RabbitMQ (pola Event-Driven)** | Web Server langsung merespons; antrean *durable* dan konfirmasi (ACK) menjamin pendaftaran tidak hilang | Konfirmasi tertunda beberapa detik; butuh server tambahan |
+| **C. Antrean RabbitMQ (pola Event-Driven)** [6] | Web Server langsung merespons; antrean *durable* dan konfirmasi (ACK) menjamin pendaftaran tidak hilang [7] | Konfirmasi tertunda beberapa detik; butuh server tambahan |
 
 **Pilihan: C.** Rasional lengkap dicatat pada **ADR-004** (subbab 5.2).
 
@@ -103,7 +102,7 @@ Hasil akhir keempat iterasi digambarkan pada BAB IV: blueprint (4.1.2), componen
 
 ## 3.4 Catatan iterasi 3: tiket pengaduan dan pembayaran (QA-03)
 
-**Langkah 2 – Tujuan dan driver.** Menjamin tiket pengaduan tersimpan utuh (≥ 99,99%, 0% laporan terkonfirmasi hilang) dan pembayaran tercatat andal (QA-03, UC-03, UC-04, UC-05), serta menghubungkan sistem dengan Sistem Keuangan UMI.
+**Langkah 2 – Tujuan dan driver.** Menjamin tiket pengaduan tersimpan utuh (≥ 99,99%, 0% laporan terkonfirmasi hilang) dan pembayaran tercatat andal (QA-03, UC-03, UC-04, UC-05), serta menghubungkan sistem dengan Sistem Keuangan UMI (CON-02).
 
 **Langkah 3 – Elemen.** Ticket Service, Payment Service, dan MySQL Database.
 
@@ -113,7 +112,7 @@ Hasil akhir keempat iterasi digambarkan pada BAB IV: blueprint (4.1.2), componen
 
 | Alternatif | Kelebihan | Kekurangan |
 |---|---|---|
-| **A. Transaksi ACID di MySQL (InnoDB)** | Laporan, nomor tiket, status, dan waktu tersimpan utuh atau tidak sama sekali; nomor tiket langsung diberikan | Penulisan sedikit lebih lambat karena penguncian |
+| **A. Transaksi ACID di MySQL (InnoDB)** [8] | Laporan, nomor tiket, status, dan waktu tersimpan utuh atau tidak sama sekali; nomor tiket langsung diberikan | Penulisan sedikit lebih lambat karena penguncian |
 | B. Basis data dokumen (NoSQL) | Fleksibel untuk data tidak terstruktur | Menambah jenis basis data baru; sulit menjaga keutuhan data yang terkait tabel lain |
 | C. Antrean asinkron, seperti pendaftaran | Tahan lonjakan | Tidak dibutuhkan karena volume tiket kecil; nomor tiket tertunda |
 
@@ -138,7 +137,7 @@ Hasil akhir keempat iterasi digambarkan pada BAB IV: blueprint (4.1.2), componen
 
 **Langkah 6 – Views dan keputusan.** Jalur ③ dan ④ pada blueprint (Gambar 4.2); ketergantungan «ACID» dan REST API Keuangan pada component diagram (4.1.6); status tiket pada state machine diagram (4.1.10). Keputusan: ADR-005 (bagian tiket).
 
-**Langkah 7 – Status driver.** QA-03: **tertangani secara rancangan**. UC-03, UC-04, UC-05: tertangani. Kendala integrasi Sistem Keuangan UMI: tertangani, dengan asumsi ketersediaan API.
+**Langkah 7 – Status driver.** QA-03: **tertangani secara rancangan**. UC-03, UC-04, UC-05: tertangani. CON-02: tertangani, dengan asumsi ketersediaan API.
 
 ## 3.5 Catatan iterasi 4: akses katalog kamar (QA-02)
 
@@ -146,7 +145,7 @@ Hasil akhir keempat iterasi digambarkan pada BAB IV: blueprint (4.1.2), componen
 
 **Langkah 3 – Elemen.** Room Service dan penyimpanan data kamar.
 
-**Langkah 4 – Konsep desain.** Taktik yang dipakai adalah *Maintain Multiple Copies of Data* (cache).
+**Langkah 4 – Konsep desain.** Taktik yang dipakai adalah *Maintain Multiple Copies of Data* (cache) [5].
 
 | Alternatif | Kelebihan | Kekurangan |
 |---|---|---|
@@ -176,10 +175,13 @@ Untuk syarat maksimal 3 klik, katalog kamar ditampilkan langsung dari halaman ut
 | QA-02 | Tertangani secara rancangan; belum diukur | 4 |
 | QA-03 | Tertangani secara rancangan; belum diukur | 3 |
 | UC-01–UC-09 | Tertangani | 1–4 |
-| Kendala berbasis web | Tertangani | 1 |
-| Kendala integrasi Sistem Keuangan UMI | Tertangani dengan asumsi API tersedia | 3 |
-| Concern hak akses | Tertangani | 1 |
+| CON-01 | Tertangani | 1 |
+| CON-02 | Tertangani dengan asumsi API tersedia | 3 |
+| CON-03 | Tertangani dengan asumsi (server sewaan, subbab 4.3) | – |
+| CON-04 | Tertangani | 1, subbab 4.3.4 |
+| CRN-01 | Tertangani | 1 |
+| CRN-02, CRN-04 | Tertangani secara rancangan | subbab 4.3.5 |
+| CRN-03 | Tertangani | 2–3 |
 
 Bukti pencapaian target kualitas (pengukuran atau uji beban) belum tersedia karena sistem belum dibangun. Hal ini dibahas sebagai keterbatasan pada evaluasi (5.1).
 
-<!-- ID CON dan CRN menunggu BAB II (Syifa, T04). Concern lain dari Syifa (misalnya logging, backup) perlu ditambahkan ke tabel status jika ada; penanganannya sudah ada di 4.3.4–4.3.5. -->

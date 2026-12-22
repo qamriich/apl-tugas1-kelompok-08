@@ -22,7 +22,7 @@ Saat ini seluruh proses tersebut dijalankan secara manual. Calon penghuni harus 
 |---|---|
 | Sumber | 6 responden: 5 mahasiswa (calon penghuni dan penghuni) dan 1 staf pelayanan Rusunawa |
 | Waktu | 25 Oktober 2026 |
-| Metode | Wawancara dengan daftar pertanyaan yang sama; ringkasan jawaban disimpan di `/bukti-data` (Lampiran B) |
+| Metode | Wawancara dengan daftar pertanyaan yang sama [1]; ringkasan jawaban disimpan di `/bukti-data` (Lampiran B) |
 | Temuan | (1) Pendaftaran dilakukan dengan menghubungi staf langsung, tanpa tahap seleksi; calon penghuni memilih kamar berdasarkan ketersediaan, lantai, tarif, dan fasilitas. (2) Tarif dan fasilitas berbeda di setiap lantai. (3) Informasi pembayaran disampaikan lewat grup WhatsApp atau pesan pribadi. (4) Pengaduan disampaikan lewat WhatsApp dan belum dicatat atau dipantau secara terpusat. (5) Staf dan mahasiswa sama-sama menyatakan perlunya sistem informasi terpadu, termasuk fitur pengaduan yang dapat dipantau. |
 
 ## 1.2 Tujuan desain dan jenis proyek (Design Purpose)
