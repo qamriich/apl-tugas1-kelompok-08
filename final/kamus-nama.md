@@ -2,16 +2,16 @@
 
 Daftar **nama resmi** yang wajib dipakai sama persis di laporan dan **semua diagram**. Dosen memeriksa konsistensi lintas diagram: aktor di use case harus cocok dengan sequence, kelas dengan komponen, status dengan activity dan state machine, komponen dengan deployment.
 
-> Status: **DRAF**, perlu disepakati kelompok. Kalau butuh nama baru atau ingin mengganti, ubah di file ini dulu (commit `[T26] Memperbarui kamus nama`), baru dipakai di diagram.
+> Status: **disepakati** (diperbarui pada T26, 22 Desember 2026). Nama di bawah sudah dipakai di laporan final dan diagram 01–15.
 
 ## 1. Data dasar Rusunawa
 
 | Item | Nilai | Status |
 |---|---|---|
 | Nama layanan | Rusunawa Putri UMI | Fakta |
-| Jumlah lantai hunian | **4 atau 5? Menunggu T01** (wawancara staf menyebut 5, laporan UTS menulis 4) | Perlu dikonfirmasi |
-| Jumlah kamar | Menunggu T01 | Perlu dikonfirmasi |
-| Beban puncak pendaftaran | 500 pendaftar serentak | **Asumsi/target**, perlu dasar dari T01 |
+| Jumlah lantai hunian | Laporan memakai 4 lantai (lantai 1–2 VIP, lantai 3–4 standar); wawancara staf menyebut 5 | **Belum terverifikasi**: sumber T01 berlabel data simulasi |
+| Jumlah kamar | Tidak dipakai dalam rancangan | Belum diketahui |
+| Beban puncak pendaftaran | 500 pendaftar serentak | **Asumsi/target** (risiko R4, subbab 5.1) |
 
 ## 2. Aktor
 
@@ -21,6 +21,7 @@ Daftar **nama resmi** yang wajib dipakai sama persis di laporan dan **semua diag
 | Penghuni | Mahasiswi yang sudah tinggal di Rusunawa |
 | Pengelola | Staf Rusunawa |
 | Sistem Keuangan UMI | Sistem eksternal untuk verifikasi pembayaran |
+| Mahasiswa {abstrak} | Induk Calon Penghuni dan Penghuni pada use case diagram; tidak memakai sistem secara langsung |
 
 ## 3. Use case
 
@@ -36,15 +37,21 @@ Daftar **nama resmi** yang wajib dipakai sama persis di laporan dan **semua diag
 | UC-08 | Mengelola Data Kamar | Pengelola |
 | UC-09 | Login | Semua aktor manusia |
 
-## 4. Driver lain (diisi T04 dan T10)
+## 4. Driver lain
 
 | ID | Nama singkat |
 |---|---|
 | QA-01 | Kinerja pendaftaran serentak |
 | QA-02 | Kemudahan akses katalog kamar dan tarif |
 | QA-03 | Keandalan pencatatan tiket pengaduan |
-| CON-01 | … |
-| CRN-01 | … |
+| CON-01 | Sistem berbasis web dan responsif |
+| CON-02 | Verifikasi pembayaran melalui Sistem Keuangan UMI |
+| CON-03 | Server sewaan (asumsi) |
+| CON-04 | Pelindungan data pribadi (UU No. 27/2022) |
+| CRN-01 | Hak akses per peran |
+| CRN-02 | Pencatatan log dan pemantauan |
+| CRN-03 | Penanganan kesalahan |
+| CRN-04 | Pencadangan dan pemulihan data |
 
 ## 5. Komponen dan container
 
@@ -102,3 +109,19 @@ Daftar **nama resmi** yang wajib dipakai sama persis di laporan dan **semua diag
 | Message Broker Server | RabbitMQ |
 | Cache Server | Redis Cache |
 | Database Server | MySQL Database |
+
+## 10. Paket kode (package diagram, 4.1.7)
+
+| Nama resmi | Isi |
+|---|---|
+| rusunawa-app | Satu aplikasi Laravel (modular monolith) |
+| Auth, Room, Registration, Payment, Ticket, Notification | Paket modul; masing-masing berisi subpaket Http, Domain, Data |
+| Infrastructure | Persistence (MySQL), Cache (Redis), Messaging (RabbitMQ), Integration (REST API Sistem Keuangan UMI) |
+
+## 11. Kelas pola desain (4.2.2)
+
+| Pola | Nama kelas / antarmuka |
+|---|---|
+| Repository | RoomService, RoomRepository, MySqlRoomRepository, CachedRoomRepository |
+| State | Ticket, TicketState, DiterimaState, DiprosesState, SelesaiState |
+| Observer | StatusSubject, INotification, StatusEvent, NotificationService |
