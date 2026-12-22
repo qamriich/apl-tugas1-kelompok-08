@@ -4,7 +4,58 @@
 
 ## 5.1 Evaluasi arsitektur (ATAM)
 
-<!-- Metode, alasan, ruang lingkup, peserta/tanggal, artefak yang dinilai. Skenario prioritas dari utility tree. Pendekatan & bukti, sensitivitas & trade-off, risiko & non-risiko + mitigasi. Nyatakan keterbatasan bila metode disederhanakan. Bukti disimpan di final/bukti-evaluasi/. -->
+<!-- PIC: Nurul (T23) -->
+
+**Metode dan alasan.** Arsitektur dievaluasi dengan *Architecture Tradeoff Analysis Method* (ATAM). ATAM dipilih karena metode ini menilai rancangan berdasarkan skenario atribut kualitas, sama dengan cara driver ditetapkan pada BAB II, dan secara khusus mencari titik sensitivitas, *trade-off*, serta risiko dari setiap keputusan.
+
+| Aspek | Keterangan |
+|---|---|
+| Ruang lingkup | Tiga skenario kualitas prioritas (QA-01, QA-02, QA-03) dan kendala integrasi CON-02 |
+| Artefak yang dinilai | Utility tree (2.2.1), catatan iterasi ADD (BAB III), blueprint, component, sequence, dan deployment diagram (BAB IV), ADR-004 dan ADR-005 |
+| Peserta | Tim Kelompok III-08 (tiga anggota) sebagai evaluator dan perancang |
+| Tanggal | 22 Desember 2026 |
+| Catatan sesi | `final/bukti-evaluasi/T23-atam.md` |
+
+**Keterbatasan.** ATAM dijalankan dalam bentuk **sederhana**. Langkah pengumpulan skenario bersama stakeholder (*brainstorming*) tidak dilakukan; skenario diambil dari utility tree yang disusun dari hasil wawancara. Evaluator juga adalah perancang, sehingga penilaiannya tidak sepenuhnya independen. Karena sistem belum dibangun, bukti yang dipakai adalah **penalaran desain**, bukan pengukuran. Pengukuran direncanakan sebagai uji lanjutan.
+
+**Skenario, pendekatan, dan bukti.**
+
+| Skenario | Pendekatan arsitektur | Bukti | Status bukti |
+|---|---|---|---|
+| QA-01 (H,H): 500 pendaftar serentak, < 2 detik, *downtime* 0%, 0 pemesanan ganda | Event-Driven: Registration Service menerbitkan event ke RabbitMQ (antrean *durable*), Registration Worker memproses satu per satu dan mengecek kamar lewat IRoom | Sequence diagram (4.1.8): langkah 1–5 tidak menunggu basis data; ADR-004 | Penalaran desain. Rencana uji: uji beban 500 permintaan serentak pada prototipe, mengukur waktu respons p95, tingkat galat, dan jumlah pemesanan ganda |
+| QA-03 (H,M): tiket tersimpan ≥ 99,99%, 0% laporan terkonfirmasi hilang | Transaksi ACID di MySQL (InnoDB); nomor tiket diberikan setelah transaksi berhasil | Activity diagram (4.1.9), state machine (4.1.10), ADR-005 | Penalaran desain. Rencana uji: simulasi kegagalan di tengah penyimpanan, memastikan tidak ada tiket tersimpan setengah |
+| QA-02 (M,H): katalog ditemukan ≤ 3 klik, < 1,5 detik | Redis Cache dengan pola *cache-aside*, pembaruan cache dan TTL; katalog ditampilkan langsung dari halaman utama | Blueprint jalur ① (4.1.2), pola Repository (4.2.2), ADR-005 | Penalaran desain. Rencana uji: mengukur waktu muat katalog saat uji beban QA-01 berlangsung |
+
+**Titik sensitivitas** (satu keputusan yang sangat memengaruhi satu atribut kualitas):
+
+| ID | Titik sensitivitas | Atribut |
+|---|---|---|
+| S1 | Waktu respons pendaftaran bergantung pada ketersediaan dan kapasitas memori Message Broker Server, karena setiap formulir harus berhasil diterbitkan ke antrean | Kinerja (QA-01) |
+| S2 | Lama konfirmasi pendaftaran bergantung pada jumlah Registration Worker yang berjalan | Kinerja (QA-01) |
+| S3 | Kebenaran data katalog bergantung pada pembaruan cache setiap kali data kamar berubah | Kemudahan akses (QA-02) |
+
+**Titik *trade-off*** (satu keputusan yang menaikkan satu atribut tetapi menurunkan atribut lain):
+
+| ID | Keputusan | Yang naik | Yang turun |
+|---|---|---|---|
+| T1 | Antrean pendaftaran (ADR-004) | Kinerja dan ketersediaan saat beban puncak | Konfirmasi tidak instan (*eventual consistency*), sehingga kenyamanan pengguna sedikit turun |
+| T2 | Cache katalog (ADR-005) | Kecepatan katalog | Kesegaran data: katalog dapat tertinggal sebentar dari data sebenarnya |
+| T3 | Transaksi ACID untuk tiket (ADR-005) | Keandalan data | Kecepatan penulisan saat banyak tiket masuk bersamaan |
+| T4 | Pemisahan node server (4.1.11, 4.3) | Kinerja dan isolasi kegagalan | Biaya dan beban operasi bertambah |
+
+**Risiko dan non-risiko.**
+
+| ID | Jenis | Uraian | Mitigasi |
+|---|---|---|---|
+| R1 | Risiko | Antrean menumpuk melebihi kemampuan worker, sehingga konfirmasi pendaftaran tertunda lama | Memantau panjang antrean; menambah Registration Worker sementara saat masa pendaftaran |
+| R2 | Risiko | Message Broker Server, Cache Server, dan Database Server masing-masing hanya satu (*single point of failure*) | Antrean *durable*, proses dihidupkan ulang otomatis, katalog membaca langsung MySQL jika Redis berhenti; replikasi dipertimbangkan jika anggaran memungkinkan |
+| R3 | Risiko | Cadangan basis data dilakukan harian, sehingga tiket yang masuk setelah cadangan terakhir dapat hilang jika disk Database Server rusak. Hal ini bertentangan dengan target 0% laporan hilang (QA-03) | Menyimpan log transaksi (*binary log*) MySQL atau menambah frekuensi pencadangan; replikasi basis data pada tahap lanjut |
+| R4 | Risiko | Angka 500 pendaftar serentak dan ketersediaan REST API Sistem Keuangan UMI (CON-02) masih asumsi | Konfirmasi kepada pengelola dan Bagian Keuangan; cadangan verifikasi pembayaran manual |
+| N1 | Non-risiko | Pemesanan ganda tidak terjadi, karena worker memproses event berurutan dan mengecek kamar sebelum menyimpan | – |
+| N2 | Non-risiko | Data katalog yang tertinggal di cache tidak menyebabkan pemesanan ganda, karena ketersediaan dicek ulang di MySQL oleh worker | – |
+| N3 | Non-risiko | Hanya Web Server yang terbuka ke internet; node lain berada di jaringan privat | – |
+
+**Kesimpulan evaluasi.** Ketiga skenario prioritas **tertangani secara rancangan**, dan setiap pendekatan dapat ditelusuri ke ADR dan diagram. Dua tema risiko utama muncul: (1) **server tunggal** pada broker, cache, dan basis data, yang dapat mengancam QA-01 dan QA-03; dan (2) **asumsi yang belum tervalidasi**, yaitu angka beban puncak dan API keuangan. Temuan R3 menunjukkan bahwa target 0% laporan hilang belum sepenuhnya terpenuhi oleh rencana pencadangan harian, sehingga pencadangan log transaksi ditambahkan sebagai mitigasi. Tidak ada risiko tinggi yang dibiarkan tanpa mitigasi.
 
 ## 5.2 Architecture Decision Record (ADR)
 
