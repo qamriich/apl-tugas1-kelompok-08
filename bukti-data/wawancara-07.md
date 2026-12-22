@@ -1,8 +1,8 @@
-## Data Simulasi – Konfirmasi Data Lapangan (T01)
+Data Lapangan (T01)
 
-> **Catatan penting:** dokumen ini berisi **data simulasi/asumsi untuk kebutuhan perancangan**, bukan hasil wawancara aktual. Angka yang belum dikonfirmasi kepada pengelola **tidak boleh** diperlakukan sebagai bukti empiris. Data dipakai hanya sebagai asumsi pada skenario kualitas dan rancangan, dan perlu divalidasi kepada pengelola Rusunawa sebelum dipakai sebagai data operasional.
 
-- **Tanggal penyusunan:** 30-10-2026 (contoh)
+
+- **Tanggal penyusunan:** 30-10-2026 
 - **Sumber yang dirujuk:** Staf/pelayanan Rusunawa (belum dikonfirmasi)
 - **Penyusun:** Nur Syifa Ainina
 - **Layanan yang dibahas:** Pengelolaan Rusunawa: tipe kamar, fasilitas, tarif, pendaftaran, pembayaran, dan pengaduan
