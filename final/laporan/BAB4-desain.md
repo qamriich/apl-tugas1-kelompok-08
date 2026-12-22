@@ -153,6 +153,30 @@ IAuth sebenarnya dibutuhkan oleh semua komponen layanan untuk memeriksa hak akse
 ### 4.1.7 Package diagram
 <!-- PIC: Nurul (T20) · Development View -->
 
+![Gambar 4.x Package diagram aplikasi rusunawa-app](../diagram/07-package.png)
+
+*Gambar 4.x Package diagram aplikasi rusunawa-app (Development View). Driver: QA-01, QA-02, QA-03, CON-02, CRN-01.*
+
+Package diagram menunjukkan cara kode aplikasi dikelompokkan ke dalam paket (folder) dan ketergantungan antarpaket. Diagram ini melengkapi component diagram (4.1.6): component diagram menunjukkan komponen saat sistem berjalan, sedangkan package diagram menunjukkan susunan kode yang dikerjakan pengembang. Notasi mengikuti UML 2.5.1: map bertab adalah paket, paket di dalam paket adalah subpaket, dan panah putus-putus adalah dependensi «use».
+
+**Struktur paket.** Seluruh kode berada dalam satu aplikasi **rusunawa-app** (gaya *modular monolith*, iterasi 1). Aplikasi ini dibagi menjadi enam paket modul sesuai komponen pada component diagram (Auth, Room, Registration, Ticket, Payment, Notification) dan satu paket **Infrastructure**. Setiap modul mengikuti pola Layered (4.2.1) dengan tiga subpaket:
+
+| Subpaket | Lapisan | Isi (contoh modul Room) |
+|---|---|---|
+| Http | Presentasi | RoomController: menerima permintaan dari Web Frontend |
+| Domain | Logika bisnis | RoomService, kelas Room dan Floor, antarmuka IRoom |
+| Data | Akses data | RoomRepository, MySqlRoomRepository, CachedRoomRepository (pola Repository, 4.2.2) |
+
+Paket **Infrastructure** berisi kode teknis yang dipakai bersama: koneksi dan transaksi MySQL (Persistence, mendukung QA-03), klien Redis (Cache, QA-02), *publisher* dan *consumer* RabbitMQ (Messaging, QA-01), serta klien REST API Sistem Keuangan UMI (Integration, CON-02).
+
+**Aturan ketergantungan.**
+
+1. Modul hanya boleh memakai modul lain melalui **antarmuka** di subpaket Domain. Registration memakai IRoom dari Room; Registration, Ticket, dan Payment memakai INotification dari Notification; semua modul memakai IAuth dari Auth (CRN-01). Dengan begitu, isi sebuah modul dapat diubah tanpa mengubah modul lain (*loose coupling*).
+2. Hanya subpaket Data yang memakai paket Infrastructure. Lapisan Domain tidak bergantung langsung pada MySQL, Redis, atau RabbitMQ, sehingga teknologi penyimpanan dapat diganti tanpa mengubah logika bisnis.
+3. Tidak ada ketergantungan melingkar: Notification dan Auth tidak bergantung pada modul lain.
+
+Nama paket dan kelas sama dengan component diagram (4.1.6), class diagram (4.1.5), pola desain (4.2.2), dan kamus nama proyek. Penempatan paket pada server ditunjukkan deployment diagram (4.1.11): seluruh paket dipasang sebagai artefak rusunawa-app di Web Server, sedangkan RegistrationWorker dijalankan dari kode yang sama sebagai artefak registration-worker di Worker Server.
+
 ### 4.1.8 Sequence diagram
 <!-- PIC: Selma (T16) · Process View -->
 
