@@ -156,6 +156,23 @@ IAuth sebenarnya dibutuhkan oleh semua komponen layanan untuk memeriksa hak akse
 ### 4.1.8 Sequence diagram
 <!-- PIC: Selma (T16) · Process View -->
 
+![Gambar 4.x Sequence diagram UC-02 Mendaftar Kamar](../diagram/08-sequence.png)
+
+*Gambar 4.x Sequence diagram UC-02 Mendaftar Kamar (Process View). Driver: QA-01, UC-02, CRN-03.*
+
+Sequence diagram menunjukkan urutan pesan antarbagian sistem dari waktu ke waktu, dibaca dari atas ke bawah. Alur yang digambarkan adalah UC-02 Mendaftar Kamar, karena alur ini menangani skenario kualitas berprioritas tertinggi (QA-01). Notasi mengikuti UML 2.5.1: garis putus-putus vertikal adalah *lifeline*, kotak sempit adalah aktivasi (bagian yang sedang bekerja), panah berujung penuh adalah pesan sinkron, panah berujung terbuka adalah pesan asinkron, panah putus-putus adalah balasan, dan kotak **alt** adalah fragmen pilihan dengan syarat dalam kurung siku.
+
+**Bagian sinkron (langkah 1–5).** Calon Penghuni mengirim formulir melalui Web Frontend ke Registration Service. Registration Service hanya menerbitkan *EventPendaftaran* ke RabbitMQ (pesan asinkron, tidak ditunggu), lalu langsung membalas dengan status **Menunggu**. Calon Penghuni segera melihat pesan "pendaftaran sedang diproses". Karena langkah ini tidak menunggu penyimpanan ke basis data, waktu respons dapat dijaga di bawah 2 detik walaupun banyak pendaftar masuk bersamaan (QA-01).
+
+**Bagian asinkron (langkah 6–17).** Registration Worker mengambil event dari antrean satu per satu, lalu mengecek ketersediaan kamar melalui IRoom (Room Service membaca status kamar di MySQL Database).
+
+- **[kamar tersedia]:** pendaftaran disimpan dengan status **Diterima** dalam satu transaksi, status kamar diperbarui menjadi **Terisi**, dan Notification Service diberi tahu.
+- **[kamar penuh]:** pendaftaran disimpan dengan status **Ditolak**, dan Notification Service juga diberi tahu, sehingga calon penghuni tahu hasilnya (CRN-03).
+
+Setelah selesai, Registration Worker mengirim ACK ke RabbitMQ agar event dihapus dari antrean. Jika worker berhenti sebelum ACK, event tetap ada di antrean dan akan diproses ulang, sehingga pendaftaran tidak hilang (ADR-004). Terakhir, Notification Service mengirim hasil pendaftaran kepada Calon Penghuni.
+
+Karena worker memproses event secara berurutan dan selalu mengecek kamar sebelum menyimpan, satu kamar tidak dapat diberikan kepada dua pendaftar. Nama bagian dan status pada diagram ini sama dengan component diagram (4.1.6), class diagram (4.1.5), dan state machine diagram (4.1.10).
+
 ### 4.1.9 Activity diagram
 <!-- PIC: Syifa (T07) · Process View -->
 
