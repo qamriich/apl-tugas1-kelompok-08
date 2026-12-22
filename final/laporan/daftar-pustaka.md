@@ -27,3 +27,9 @@
 [12] M. Fowler, *Patterns of Enterprise Application Architecture*. Boston, MA, USA: Addison-Wesley, 2002.
 
 [13] R. Kazman, M. Klein, dan P. Clements, “ATAM: Method for architecture evaluation,” Software Eng. Inst., Carnegie Mellon Univ., Pittsburgh, PA, USA, Tech. Rep. CMU/SEI-2000-TR-004, Aug. 2000.
+
+[14] Biznet Gio, "Daftar harga layanan cloud," *Biznet Gio*. [Online]. Available: https://www.biznetgio.com/en/pricelist. Accessed: Dec. 20, 2026.
+
+[15] Biznet Gio, "NEO Lite Pro," *Biznet Gio*. [Online]. Available: https://biznetgio.com/product/neo-lite-pro. Accessed: Dec. 20, 2026.
+
+[16] Holori, "AWS EC2 t3.small pricing in ap-southeast-3 (Jakarta)," *Holori Cloud Calculator*. [Online]. Available: https://calculator.holori.com/aws/ec2/t3.small/ap-southeast-3. Accessed: Dec. 20, 2026.
